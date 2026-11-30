@@ -91,6 +91,38 @@ The XGBoost stacking decision layer was tuned over 72 candidate grid configurati
   \end{tabularx}
 \end{table}
 
+The Havn apps live in a separate repository under the Apache-2.0 licence, mapped in \Cref{tab:app-havn-map}:\\
+\url{https://github.com/NawrizTurjo/capstone-web-app-intention-detection}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Havn application repository map}
+  \label{tab:app-havn-map}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.42\textwidth} Y}
+    \toprule
+    \textbf{Directory / file} & \textbf{Contents} \\
+    \midrule
+    \texttt{persuasion-intent-backend/app/} & FastAPI service for both products: routes, data models, serializers, WebSocket hub, \texttt{domains.py}, \texttt{signals.py} (buyer keyword rules). \\
+    \rowcolor{lightbg}
+    \texttt{persuasion-intent-backend/app/scoring/} & Antiphony and category model loading and inference, keyword stub scorer, text normalization. \\
+    \texttt{persuasion-intent-backend/assets/} & Vendored DeBERTa-v3 and RoBERTa tokenizers and configs. \\
+    \rowcolor{lightbg}
+    \texttt{persuasion-intent-backend/tests/} & 92 \texttt{pytest} tests (auth, roles, chat, scoring, realtime, categories, signals). \\
+    \texttt{persuasion-intent-backend/modal\_app.py} & Modal deployment entry point (one CPU container, volume, secrets). \\
+    \rowcolor{lightbg}
+    \texttt{persuasion-intent-backend/scripts/} & Model wiring checks, threshold search, demo-data extraction. \\
+    \texttt{persuasion-intent-frontend/} & Donor and fundraiser app (React, TypeScript, Vite); 116 \texttt{vitest} tests. \\
+    \rowcolor{lightbg}
+    \texttt{buyer-seller-intent-frontend/} & Buyer and merchant app; 93 \texttt{vitest} tests. \\
+    \texttt{trained-notebooks/} & Training notebooks and labelled data for the three served models (checkpoints not in Git). \\
+    \rowcolor{lightbg}
+    \texttt{ui-mockups-for-havn-merchant-and-buyer/} & UI prototypes made with Claude Design. \\
+    \texttt{GUIDELINE.md} & Deployment runbook for Supabase, Modal and Vercel. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \clearpage
 \chapter{Data Contracts and Schemas}
 \label{app:schemas}
@@ -169,7 +201,7 @@ Whenever prompt narratives, retrospective slides, or draft summaries contradict 
     \textbf{C3} & Strategy Prevalence Tail & Annotation doc had erroneous tail counts (e.g. \texttt{door\_in\_the\_face} 15). & Recomputed directly from \texttt{multilabel\_merged.jsonl} ($2, 5, 5, 8, 7, 14, 21, 27, 31$). \\
     \midrule
     \rowcolor{lightbg}
-    \textbf{C4} & Strategy Annotator ID & Conflicting references to Claude models and manual raters. & Confirmed as Anthropic Claude 5 Sonnet operating under human calibration checkpoints across four operational segments. \\
+    \textbf{C4} & Strategy Annotator ID & Conflicting references to Claude models and manual raters. & Confirmed as Anthropic Claude 5 Sonnet driven as an interactive agent in four annotation runs, each with one human sign-off after its first batch. No human relabelled later batches. \\
     \midrule
     \textbf{C5} & E-Commerce Dataset Counts & Text prompts claimed 250/250 and 6 outcome classes. & Frozen files contain $262$ no / $238$ yes ($N=500$) and $362$ no / $338$ yes ($N=700$) across 4 outcome classes. \\
     \midrule
@@ -194,9 +226,66 @@ Whenever prompt narratives, retrospective slides, or draft summaries contradict 
     \textbf{C13} & Pass Numbering & Guidelines and reports used divergent pass labels. & Followed \texttt{donation\_intent.md}: Pass 1 (dual), Pass 2 (binary), Pass 3 (strict). \\
     \midrule
     \rowcolor{lightbg}
-    \textbf{C14} & Agreement Scope & 92.21\% cited as a 5-annotator study. & Clarified: 92.21\% represents independent second-pass on 154 dialogues. \\
+    \textbf{C14} & Agreement Scope & 92.21\% cited as a 5-annotator study. & Clarified: 92.21\% is one annotator labelling the same 154 dialogues twice (test-retest), not agreement between annotators. \\
     \midrule
     \textbf{C15} & HiTrans Attribution & Chronicle cited ``Le et al., EMNLP 2021''. & Corrected to Li et al., COLING 2020 \cite{li2020hitrans}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\clearpage
+\chapter{Model Card and Datasheet}
+\label{app:modelcard}
+
+This appendix follows the model card format of Mitchell et al.\ \cite{mitchell2019model} and the datasheet questions of Gebru et al.\ \cite{gebru2021datasheets}, shortened to the fields we can answer from project records.
+
+\section*{Model Card: Served Havn Models}
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Model card for the three models served by Havn}
+  \label{tab:modelcard}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.18\textwidth} X}
+    \toprule
+    Models & (1) Antiphony intention model, DeBERTa-v3-base encoder, trained on P4G pass-2 labels (738 yes / 279 no). (2) Antiphony buyer-seller model, DeBERTa-v3-base, trained on the 700-dialogue synthetic commerce benchmark. (3) Speaker-aware RoBERTa-base multi-label category model, 11 categories, no dialogue context. \\
+    \rowcolor{lightbg}
+    Developers & BUET CSE Group 10, 2026 (\Cref{sec:participation}). \\
+    Intended use & Research and classroom demonstration: an advisory estimate, shown to a persuader, of whether an English-language chat will end in a donation or purchase; strategy tags for auditing persuasion. \\
+    \rowcolor{lightbg}
+    Out of scope & Automated decisions about people; credit, pricing or eligibility decisions; any use without telling the persuadee; Bangla or Banglish text; generating persuasive messages. \\
+    Inputs & Up to 32 turns of 64 tokens, with speaker roles; category model: one persuader turn. \\
+    \rowcolor{lightbg}
+    Metrics & Binary Macro-F1 on a held-out test split; category micro- and macro-F1. \\
+    Results & (1) Test Macro-F1 $0.860$, accuracy $0.895$, $n=153$ (\Cref{tab:results-part2}). (2) $0.962$, $n=105$, synthetic data; a last-turn control reaches $0.924$. (3) No clean held-out score for the exact served head; a check on mostly-training data gives micro-F1 $0.78$, an upper bound. The research ensemble reaches $0.695$ micro-F1 on held-out turns. \\
+    \rowcolor{lightbg}
+    Training data & P4G (US crowd workers, English, one charity); synthetic Bangladesh-flavoured English commerce chats; LLM-generated strategy labels. \\
+    Known limits & Scores react mainly to explicit commitments; a follow-up question after a commitment can lower the score. Rare categories (Threat and Pressure, Urgency and Scarcity, Commitment and Consistency) are least reliable. Small test sets: one error on the intention test split moves accuracy by 0.65 points. \\
+    \rowcolor{lightbg}
+    Ethical considerations & Covert scoring of persuadees (\Cref{sec:society}); dual use for manipulation; untested fairness across languages and writing styles (\Cref{sec:equity}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Datasheet: Project Datasets}
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Datasheet for the three project datasets}
+  \label{tab:datasheet}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.15\textwidth} X X X}
+    \toprule
+    & \textbf{Intention labels (P4G)} & \textbf{Strategy labels (P4G)} & \textbf{Commerce benchmark} \\
+    \midrule
+    Motivation & Replace P4G's unreliable donation field with text-grounded commitment labels. & Turn-level strategy labels for modeling how persuaders argue. & Test transfer to buyer--merchant chats without collecting private logs. \\
+    \rowcolor{lightbg}
+    Composition & 1,017 dialogues; pass 3: 694 yes / 323 no. & 10,600 Persuader turns; 41 strategies in 11 categories; mean 1.68 labels per turn. & 700 dialogues: 500 canonical, 200 stance reversals; 338 yes / 362 no. \\
+    Collection & P4G from ConvoKit; three labelling passes by five students. & Claude~5 Sonnet agent, 200-turn batches, first-batch human sign-off per run. & Drafted by Qwen2.5, paraphrased by Gemini, audited in full by the team. \\
+    \rowcolor{lightbg}
+    Personal data & P4G has anonymised crowd-worker text; no Bangladeshi users. & Same source. & None; all synthetic, names invented. \\
+    Known issues & Reliability measured only as one annotator's test-retest (92.21\%). & LLM labels; label density differs about two-fold between runs; ceiling $\approx 0.79$. & Synthetic; much of the signal sits in the closing turn. \\
+    \rowcolor{lightbg}
+    Distribution & Project repository; P4G terms (Apache-2.0) apply. & Project repository \pending{licence}. & Project repository \pending{licence}. \\
+    Maintenance & \multicolumn{3}{l}{No maintainer named after the course (\Cref{sec:commercialisation}).} \\
     \bottomrule
   \end{tabularx}
 \end{table}

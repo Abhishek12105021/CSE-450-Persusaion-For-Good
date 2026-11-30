@@ -116,8 +116,26 @@
 \draw[lanearrow] (oB.east) -- (eB.west |- oB);
 \draw[lanearrow] (oC.east) -- (eC.west |- oC);
 
+% ================= lane 5: Havn demonstration deployment ===========================
+% Added in the audit revision: the deployed web apps and where inference runs.
+\draw[rounded corners=6pt, draw=Slate!60, fill=Slate!8, line width=0.7pt]
+  (0,-15.0) rectangle (16.35,-18.15);
+\node[lanettl, text=Slate] at (8.17,-15.33) {5\enspace Havn demonstration deployment (Section 4.5)};
+
+\node[neu, draw=Slate, text width=2.9cm, minimum height=1.9cm] (hv1) at (2.0,-16.75)
+  {\textbf{Two React apps on Vercel}\\[2pt]\scriptsize persuasion and buyer-seller\\ static builds, no inference};
+\node[neu, draw=Slate, text width=3.1cm, minimum height=1.9cm] (hv2) at (6.25,-16.75)
+  {\textbf{FastAPI on Modal}\\[2pt]\scriptsize one CPU container\\ 2 vCPU, 4 GiB\\ REST + WebSocket};
+\node[neu, draw=Slate, text width=3.7cm, minimum height=1.9cm] (hv3) at (10.45,-16.75)
+  {\textbf{Served checkpoints (CPU)}\\[2pt]\scriptsize Antiphony, pass-2 labels (3a)\\ Antiphony, buyer-seller (3c)\\ RoBERTa category head (3b)};
+\node[neu, draw=Slate, text width=2.5cm, minimum height=1.9cm] (hv4) at (14.6,-16.75)
+  {\textbf{Supabase Postgres}\\[2pt]\scriptsize accounts, messages, scores (Tokyo)};
+\draw[flow] (hv1) -- (hv2);
+\draw[flow] (hv2) -- (hv3);
+\draw[flow, <->] (hv3) -- (hv4);
+
 % ================= footnote ========================================================
-\node[nt, text width=15.6cm] at (8.17,-15.1)
-  {Streams share encoder families and a role signal but are trained and evaluated separately; no weights are shared between them.};
+\node[nt, text width=15.6cm] at (8.17,-18.5)
+  {Streams share encoder families and a role signal but are trained and evaluated separately; no weights are shared between them. Lane 5 serves one checkpoint from each stream, not the full ensembles.};
 
 \end{tikzpicture}

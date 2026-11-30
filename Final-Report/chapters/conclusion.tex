@@ -19,15 +19,15 @@ This capstone project designed, built, and empirically evaluated a computational
     \toprule
     \textbf{Objective} & \textbf{Target Goal} & \textbf{Status} & \textbf{Documented Outcome / Metric} \\
     \midrule
-    O1: Intention Ground Truth & Re-annotate 1,017 P4G dialogues to resolve metadata divergence. & \textbf{ACHIEVED} & Completed 3 passes; final strict unconditional ground truth: 694 yes / 323 no ($92.21\%$ agreement). \\
+    O1: Intention Ground Truth & Re-annotate 1,017 P4G dialogues to resolve metadata divergence. & \textbf{ACHIEVED} & Completed 3 passes; final strict unconditional ground truth: 694 yes / 323 no. Reliability: $92.21\%$ single-annotator test-retest agreement on 154 dialogues; no cross-annotator study. \\
     \midrule
     \rowcolor{lightbg}
     O2: Architecture Evolution & Develop and evaluate 14 intention models across 4 stages. & \textbf{ACHIEVED} & Progressed from flat 256-token baselines to hierarchical models and the dual-stream Antiphony network. \\
     \midrule
-    O3: SOTA Intention Prediction & Achieve $>0.84$ Macro-F1 on held-out test splits. & \textbf{ACHIEVED} & Antiphony achieved $0.8623$ (second pass) and $0.8446$ (strict third pass) on held-out splits ($n=153$). \\
+    O3: SOTA Intention Prediction & Exceed $0.86$ Macro-F1 on pass-2 labels and $0.84$ on pass-3 labels across RoBERTa, DeBERTa-v3 and TOD-BERT (as stated in \Cref{sec:objectives}). & \textbf{PARTIALLY ACHIEVED} & Each target was met by one backbone only. Pass 2: DeBERTa $0.8623$ at the default threshold ($0.8600$ tuned, which does not exceed $0.86$); RoBERTa $0.8595$ and TOD-BERT $0.8379$ fall short. Pass 3: RoBERTa $0.8446$ passes; DeBERTa $0.8217$ and TOD-BERT $0.8378$ fall short. Test $n=153$. \\
     \midrule
     \rowcolor{lightbg}
-    O4: Strategy Taxonomy \& Dataset & Annotate 10,600 Persuader turns under 11-cat / 41-strat hierarchy. & \textbf{ACHIEVED} & Completed full annotation with 4-tier decision protocol; derived empirical human agreement ceiling ($0.79$). \\
+    O4: Strategy Taxonomy \& Dataset & Annotate 10,600 Persuader turns under 11-cat / 41-strat hierarchy. & \textbf{ACHIEVED} & Completed full annotation by an LLM agent under the 4-tier decision protocol, with a first-batch human sign-off per run; derived the cross-segment agreement ceiling ($0.79$). Taxonomy structure follows Petrova et al.\ \cite{petrova2026revisiting}. \\
     \midrule
     O5: Strategy Modeling Ensemble & Build multi-task ensemble; evaluate decision combiners. & \textbf{ACHIEVED} & 19-member pool under Asymmetric Loss; calibrated power-mean blend ($0.6949$ / $0.5597$; micro-optimal $0.7062$ / $0.5642$) beat tuned XGBoost stacker ($0.5508$). \\
     \midrule
@@ -41,8 +41,8 @@ This capstone project designed, built, and empirically evaluated a computational
 
 \begin{summarybox}[Capstone Final Deliverables and Empirical Contributions]
 \begin{itemize}
-  \item \textbf{Antiphony Dual-Stream Architecture:} Asymmetric directional cross-attention ($Q_{\mathcal{D}}, K_{\mathcal{P}}, V_{\mathcal{P}}$) and GRU trajectory tracking achieving $0.8623$ (Pass 2) and $0.8446$ (Pass 3) binary Macro-F1, clearly outperforming flat transformers and symmetric discourse baselines.
-  \item \textbf{11-Category / 41-Strategy Benchmark:} Complete taxonomy and gold-standard annotations across $10{,}600$ turns, modeled via a 19-member multi-task ensemble with calibrated power-mean blending capturing $89\%$ of the empirical human agreement ceiling.
+  \item \textbf{Antiphony Dual-Stream Architecture:} Asymmetric directional cross-attention ($Q_{\mathcal{D}}, K_{\mathcal{P}}, V_{\mathcal{P}}$) and GRU trajectory tracking; best binary Macro-F1 $0.8623$ (pass 2, DeBERTa) and $0.8446$ (pass 3, RoBERTa), above the single-stream baseline on both label sets.
+  \item \textbf{11-Category / 41-Strategy Labels:} LLM-generated multi-label annotations of all $10{,}600$ Persuader turns under a taxonomy reconstructed from Petrova et al.\ \cite{petrova2026revisiting}, modeled with a 19-member multi-task ensemble whose calibrated power-mean blend reaches $88\%$ of the cross-segment agreement ceiling.
   \item \textbf{Cross-Domain Transfer \& Trajectory Validation:} Construction of the 700-dialogue e-commerce negotiation dataset and empirical demonstration of sufficiency gap widening ($+0.0001 \to +0.0384$), which shows trajectory tracking under adversarial stance shifts.
 \end{itemize}
 \end{summarybox}
@@ -52,7 +52,9 @@ The system has the following limitations:
 \begin{enumerate}
   \item \textbf{Small Intention Test Split Sample Size:} The held-out test set has exactly 153 dialogues, so changing a single prediction moves accuracy and per-class recall by $\approx 0.65\%$. The results are statistically consistent across backbones, but future work must evaluate on larger test sets of several thousand dialogues.
   \item \textbf{Single Train/Validation/Test Split:} Because fine-tuning deep hierarchical transformers and running 19-member ensemble searches on cloud GPUs was bounded by 12-hour compute limits, intention experiments used a single fixed random split (Seed $= 42$) rather than full 10-fold nested cross-validation.
-  \item \textbf{Inherent Human Label Noise Ceiling:} As derived in Chapter 4, cross-annotator agreement on near-duplicate strategy turns is bounded by an F1 of $0.657$, which sets an empirical performance ceiling of $\approx 0.79$ micro-F1. Models cannot exceed this ceiling without overfitting to the subjective granularity of particular annotators.
+  \item \textbf{LLM-Generated Strategy Labels:} An LLM agent produced all strategy labels, and only the first batch of each run was checked by a person. Cross-segment agreement on near-duplicate turns is F1 $0.657$, which sets a ceiling of $\approx 0.79$ micro-F1 (\Cref{sec:strategy-annotation}). The strategy models learn to agree with that LLM; we have no measure of how far its labels sit from expert human judgement.
+  \item \textbf{Objective O3 Partly Met:} The intention targets held for one backbone per label set, not across all three (\Cref{tab:objective-verification}).
+  \item \textbf{No User Acceptance Testing:} The Havn apps were tested only by the team (\Cref{sec:acceptance}).
   \item \textbf{Synthetic Benchmark Fidelity:} The 700-dialogue negotiation benchmark was carefully audited, but synthetic dialogues cannot reproduce the full messiness of real-world consumer chats, such as fragmented non-grammatical slang, voice notes, and off-platform payment confirmations.
   \item \textbf{Linguistic and Monolingual Scope:} The framework is restricted to English. It does not model Bengali or the code-mixed dialects (Banglish) that characterize actual social commerce in South Asia.
 \end{enumerate}

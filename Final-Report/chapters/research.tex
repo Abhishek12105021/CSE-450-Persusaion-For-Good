@@ -11,7 +11,7 @@ Computational analysis of persuasive, multi-turn conversational interaction sits
 The systematic study of interpersonal persuasion originates in classical rhetoric and social psychology. Cialdini's framework of influence \cite{cialdini2001influence} groups compliance-gaining mechanisms into core principles: reciprocity, commitment and consistency, social proof, authority, liking, and scarcity. In sequential negotiation, classic experimental psychology identified specific multi-stage tactics. Freedman and Fraser \cite{freedman1966compliance} demonstrated the \textit{foot-in-the-door} phenomenon, whereby inducing compliance with an initial trivial request substantially increases adherence to a subsequent larger request. Conversely, Cialdini et al. \cite{cialdini1975reciprocal} formulated the \textit{door-in-the-face} technique, wherein an extreme, predictably rejected opening ask creates psychological pressure for the decider to accept a smaller concessionary follow-up. These principles are widely accepted in social science, but few computational taxonomies for natural language dialogue cover them in depth. Existing schemes often collapse distinct rhetorical moves into broad, coarse-grained dialog act labels.
 
 \subsection{Persuasion Corpora and Conversational Strategy Annotation}
-The release of the \textit{Persuasion for Good} (P4G) corpus by Wang et al. \cite{wang2019persuasion} was a major step for empirical persuasion modeling. P4G contains 1,017 multi-turn online conversations where an assigned Persuader attempts to convince a Persuadee to donate part of their \$2.00 task earnings to the charity \textit{Save the Children}. Wang et al. annotated a subset of 300 dialogues with a taxonomy of 10 persuasion strategies. Later work built on it: Saha et al. \cite{saha2021towards} incorporated sentiment and emotion dynamics into dialog act recognition, while Tian et al. \cite{tian2020towards} explored strategy-aware response generation. Chen and Yang \cite{chen2021persuasion} published a broad survey of conversational persuasion systems that argued for hierarchical representations. More recently, Chen and Xiao \cite{chen2025tactics} analyzed persuasion tactics in commercial multi-party chats, while Petrova et al. \cite{petrova2026revisiting} explored hierarchical re-annotation of P4G. Even so, existing benchmarks often have small annotated samples and flat, non-hierarchical label spaces, and they do not address the severe label sparsity in the long tail.
+The release of the \textit{Persuasion for Good} (P4G) corpus by Wang et al. \cite{wang2019persuasion} was a major step for empirical persuasion modeling. P4G contains 1,017 multi-turn online conversations where an assigned Persuader attempts to convince a Persuadee to donate part of their \$2.00 task earnings to the charity \textit{Save the Children}. Wang et al. annotated a subset of 300 dialogues with a taxonomy of 10 persuasion strategies. Later work built on it: Saha et al.\ \cite{saha2021towards} re-implemented the strategy classifier with BERT, and Tian et al.\ \cite{tian2020towards} annotated the Persuadee's resistance strategies on the same corpus, showing that persuadee-side labels are feasible and informative. Chen and Yang \cite{chen2021persuasion} learned persuasive-strategy labels from partial, weakly supervised annotation of good-faith requests, and Chen and Xiao \cite{chen2025tactics} applied multi-label classifiers (random forests, classifier chains) to persuasion strategies in social-media misinformation. Petrova et al.\ \cite{petrova2026revisiting} used three open-source LLMs to annotate all 10,600 P4G Persuader turns with 41 strategies in 11 categories, and found that strategy categories explain little of the recorded donation outcome (pseudo-$R^2 \approx 0.015$). Their outcome test relied on the same numeric donation field that this project found unreliable (\Cref{sec:intention-annotation}). The full-corpus label sets are LLM-made, the human-labelled ones cover a subset, and none of this work models the long tail of rare strategies.
 
 \subsection{Transformer Encoders and Dialogue Language Models}
 Contextual language representations, from BERT \cite{devlin2019bert} to RoBERTa \cite{liu2019roberta} and DeBERTa \cite{he2020deberta}, transformed NLP by pre-training deep bidirectional representations on large corpora. RoBERTa optimized BERT's pre-training regime by removing the next-sentence prediction objective and training on longer sequences with dynamic masking. DeBERTa and DeBERTa-v3 \cite{he2021debertav3} extended this approach with disentangled attention (representing tokens by separate content and relative position vectors) and enhanced mask decoder pre-training with ELECTRA-style \cite{clark2020electra} discriminator losses. In dialogue modeling, Wu et al. \cite{wu2020todbert} introduced TOD-BERT, which is pre-trained on a range of task-oriented dialogue datasets to model turn-level conversational semantics. When these monolithic sequence encoders are applied naively to multi-turn asymmetric dialogue, however, they hit fixed context length limits (256 or 512 tokens), and default right-truncation silently drops the final turns.
@@ -40,7 +40,7 @@ Early computational negotiation frameworks, such as the \textit{Deal or No Deal}
     \toprule
     \textbf{Research Area} & \textbf{State of the Art / Established Findings} & \textbf{Open Gap Addressed in this Project} \\
     \midrule
-    \textbf{Persuasion Modeling} & Coarse-grained 10-class taxonomies on small subsets (300 dialogues) \cite{wang2019persuasion}. & Full 10,600-turn multi-label dataset with an 11-category, 41-strategy hierarchical taxonomy. \\
+    \textbf{Persuasion Modeling} & 10-class taxonomy on 300 dialogues \cite{wang2019persuasion}; 11-category, 41-strategy LLM annotation of all 10,600 turns \cite{petrova2026revisiting}, tested against the unverified donation field. & An independent LLM-generated label set over a reconstruction of the same taxonomy, with a measured cross-segment ceiling, and strategy modeling kept separate from the corrected commitment labels. \\
     \midrule
     \rowcolor{lightbg}
     \textbf{Intention Grounding} & Trusting recorded numerical corpus metadata (\$0 vs \$10). & Proving textual divergence; conducting 3-pass human re-annotation to create strict commitment labels. \\
@@ -67,6 +67,36 @@ To place this work in context, we survey the main categories of existing technol
   \item \textbf{Classical Bag-of-Words and TF-IDF Baselines:} Lightweight production systems often rely on TF-IDF feature extraction combined with logistic regression or gradient-boosted decision trees. These systems are fast and interpretable, but in our experiments bag-of-words models degraded significantly when given extended conversational context (dropping from $0.575$ to $0.419$ micro-F1 across 5 turns), because they lack deeper semantic and contextual reasoning.
 \end{enumerate}
 
+\subsection{Commercial Products Compared}
+The categories above are the building blocks. \Cref{tab:products} compares the products a seller or a platform could buy today. They fall into two groups: CRM lead scoring, which scores a contact from CRM records, and chat agents, which answer customers. None of them predicts commitment from the turn-by-turn course of a single chat while keeping the model on the seller's own server.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Existing lead-scoring and conversational-commerce products (vendor documentation, accessed 30 Nov 2026)}
+  \label{tab:products}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth} X X}
+    \toprule
+    \textbf{Product} & \textbf{What it does} & \textbf{Difference from this project} \\
+    \midrule
+    Salesforce Einstein Lead Scoring \cite{salesforceeinsteinls} & Scores leads by how well they fit the company's past conversion patterns; part of Sales Cloud Einstein. & Scores CRM fields, not chat text; needs Salesforce. \\
+    \rowcolor{lightbg}
+    HubSpot predictive lead scoring \cite{hubspotleadscoring} & ``Likelihood to close'': probability that a contact becomes a customer within 90 days; Enterprise tiers. & Contact-level, 90-day horizon, CRM data. \\
+    Gong AI Deal Predictor \cite{gongdealpredictor} & Percentile rank of deal likelihood from 300+ signals across CRM, calls, meetings and email. & B2B sales calls; a rank, not a per-chat probability. \\
+    \rowcolor{lightbg}
+    Meta Business Agent \cite{metabusinessagent} & AI agent on WhatsApp and Messenger that answers, recommends catalogue items and can ``qualify incoming leads''. & Closest prior art. It replies to the buyer itself and runs on Meta's servers; our system only observes and runs locally. \\
+    Intercom Fin \cite{intercomfin} & AI support agent that answers and hands off to humans; US\$0.99 per resolved outcome, US\$49 monthly minimum. & Support automation, not commitment prediction. \\
+    \rowcolor{lightbg}
+    LazyChat \cite{lazychat} & Shopify app: AI sales agent with one inbox for Facebook, Instagram and WhatsApp; answers, recommends, takes orders. & Generates replies; no published accuracy figures. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+We could not test any of these products ourselves, so the comparison rests on vendor documentation and contains no accuracy figures.
+
+\subsection{Pathao's Current Tools and Practice}
+Pathao Ltd., whose engineers raised the problem with us (\Cref{sec:market}), offers merchants a courier service with a merchant panel, live parcel tracking and cash-on-delivery anywhere in Bangladesh, with payouts through InstaPay \cite{pathaocourier}, plus PathaoPay and Pathao Shop \cite{pathaohome}. Merchants on Shopify connect through Pathao's own free app using API credentials from the merchant panel \cite{pathaoshopify}. The panel has shown customers' past delivery success and failure since 2019 \cite{futurestartup2019pathao}, which is a delivery-history signal, not a chat signal. We found no Pathao product that reads or scores merchant--buyer chats. Pathao's internal practice is not public; what we know of it comes from the meetings described in \Cref{sec:market}.
+
 \begin{keypoint}[The Identified Technology Gap]
 The conversational AI industry lacks an efficient, local, privacy-preserving discriminative architecture that captures asymmetric conversational dynamics over long multi-turn horizons without arbitrary context truncation, while remaining trainable on standard commodity GPU hardware.
 \end{keypoint}
@@ -74,32 +104,44 @@ The conversational AI industry lacks an efficient, local, privacy-preserving dis
 \section{Market and User Research}
 \label{sec:market}
 
-\subsection{The Rise of Conversational Social Commerce}
-In emerging markets, particularly across South Asia and Southeast Asia, conversational commerce has outpaced traditional web storefronts. In Bangladesh, thousands of micro-, small, and medium enterprises (MSMEs) operate almost entirely across social media chat channels: Facebook Messenger, WhatsApp Business, and Instagram Direct. Transactions do not go through standardized shopping carts. The whole customer journey, from product inquiry, authenticity verification, and price negotiation to delivery coordination and payment commitment, takes place in unscripted natural language chat.
+\textbf{What we did and did not do.} We ran no survey, no interviews and no field study with buyers or sellers. Market facts in this section come from published sources; the personas are working assumptions for designing the benchmark, and we label them as such.
 
-\subsection{User Personas and Behavioral Dynamics}
-Qualitative analysis of real marketplace chat patterns shows several consumer and merchant behavioral archetypes that drive transaction outcomes:
+\subsection{Market Size}
+e-CAB estimates Bangladesh's e-commerce market at about US\$7.5 billion in 2024, projected to reach US\$9.8 billion by 2028 \cite{dailystar2025ecab}. Estimates of Facebook-based sellers range from 200,000--250,000 active sellers \cite{bss2026eid} to more than 350,000 businesses \cite{tbs2021fcommerce}; the US International Trade Administration counts over 50,000 e-commerce Facebook pages \cite{ita2026bdecommerce}. The spread shows that nobody counts these sellers officially. The serviceable market for a chat-triage tool is the subset of sellers busy enough to need one, which we cannot size from published data.
+
+\subsection{User Personas and Buyer Behaviour}
+Two published facts anchor the personas. More than 90\% of online shoppers prefer cash on delivery \cite{ita2026bdecommerce}, and trust in online sellers is low, with 58,720 complaints lodged against e-commerce platforms \cite{dhakatribune2026complaints}. From these and from the team's own experience as buyers in Bangladeshi chat commerce, we assumed the following, without measuring how common each is:
 \begin{itemize}
-  \item \textbf{Consumer Friction and Skepticism:} Because online shopping fraud is common, consumers are highly risk-averse. Buyers frequently demand physical shop addresses, unboxing photographs, and real-time serial number verification. Prepayment via mobile financial services (MFS such as bKash and Nagad) is frequently contested; buyers overwhelmingly prefer Cash-on-Delivery (COD) with inspection privileges.
-  \item \textbf{Bargaining Culture:} Haggling over price is deeply ingrained in the culture. Buyers expect merchants to offer discretionary price cuts, promotional freebies, or delivery fee waivers. Conversations frequently stall when merchants maintain rigid pricing policies.
-  \item \textbf{Merchant Administrative Burden:} Independent page admins and shopkeepers manage hundreds of active chat inquiries simultaneously. Admins report heavy fatigue from ``ghosting'' (buyers asking long, detailed questions and then abruptly disengaging) and find it hard to prioritize leads that have genuine, high-probability buying intent.
+  \item \textbf{The sceptical buyer} asks for proof (shop address, photos, warranty) and prefers cash on delivery with inspection.
+  \item \textbf{The bargainer} expects a discount, a free item or a waived delivery fee before committing.
+  \item \textbf{The ghoster} asks detailed questions and then stops replying.
+  \item \textbf{The busy seller} handles many chats at once by hand and cannot tell which buyers will commit.
 \end{itemize}
+These became the eight buyer archetypes and three merchant personas of the synthetic benchmark (\Cref{sec:synthetic-benchmark}). Because they are assumptions, the benchmark tests whether a model tracks these behaviours, not how often real buyers show them.
 
-\subsection{Industry Consultations and Field Observations}
-The project's initial scope came out of online meetings with Pathao Ltd., in which the industry partner explained the problem space and the kinds of tools it would find useful. These were informal consultations, and no formal interview records were kept. The main needs raised were automated systems capable of:
+\subsection{Industry Consultation}
+The project began with online meetings with engineers at Pathao Ltd.\ \pending{dates, number of meetings, and names or roles of the Pathao attendees}. These were informal: we kept no minutes or recordings, and Pathao did not share data. The written record is the update report we sent to Pathao on 6 August 2026 \cite{group10pathao2026}. The two needs Pathao raised were:
 \begin{enumerate}[label=(\roman*)]
   \item triaging high-intent leads in real time;
   \item running on a very small model that can be hosted directly on the partner's live servers, without depending on large external LLM services.
 \end{enumerate}
+Both shaped the design: the first is the intention task, and the second is why we built compact encoders rather than prompting a large LLM (\Cref{sec:alternatives}). Pathao has not seen the final system. \pending{record any Pathao response to the 6 August update}.
 
 \section{Feasibility Study}
 \label{sec:feasibility}
 
-We assessed feasibility along four dimensions:
+We assessed feasibility along four dimensions. The assessment rests on these assumptions:
+\begin{enumerate}[label=A\arabic*.]
+  \item Kaggle keeps offering a free T4 GPU with a weekly quota and 12-hour sessions for the project's duration (June--September 2026).
+  \item The P4G corpus is complete enough (1,017 dialogues) to learn commitment from text, once its labels are corrected.
+  \item An LLM agent can apply the 41-strategy protocol consistently enough that a model can learn from its labels.
+  \item Synthetic buyer--merchant dialogues are close enough to real chats to test transfer, though not to measure real-world accuracy.
+  \item The free tiers of the Gemini API, Vercel, Modal (US\$30 monthly credit) and Supabase cover a demonstration with a handful of concurrent users.
+\end{enumerate}
 \begin{enumerate}
-  \item \textbf{Technical Feasibility:} The proposed approach is built on proven technologies: PyTorch deep learning frameworks, pre-trained Hugging Face transformer checkpoints, and established optimization libraries. The experimental benchmarks in Chapter 5 support technical feasibility: they show that the Antiphony architecture achieves state-of-the-art Macro-F1 ($>0.86$) and trains reliably within 3 to 4 GPU hours.
-  \item \textbf{Economic Feasibility:} We deliberately kept the whole development cycle within zero-cost compute. All models were trained, evaluated, and ablated on free-tier cloud GPU accelerators (NVIDIA Tesla T4 with 16\,GB VRAM on Kaggle). The synthetic benchmark generation pipeline used only the free tier of the Gemini API, so the project incurred no API costs. This shows that advanced conversational NLP research can be carried out without an institutional cluster budget.
+  \item \textbf{Technical Feasibility:} The approach uses mature tools: PyTorch, pre-trained Hugging Face encoders, and standard optimization libraries. Chapter~5 confirms it: Antiphony reaches $0.8623$ Macro-F1 on pass-2 labels and trains in 3 to 4 GPU hours on one T4 (A1, A2).
+  \item \textbf{Economic Feasibility:} All training ran on Kaggle's free T4 GPUs, the Qwen2.5 drafting ran on the same GPUs, and paraphrasing used the free Gemini tier (A1, A5). The one paid input was the Claude~5 Sonnet strategy annotation. It ran in an interactive Claude session on a subscription, not through the metered API \pending{team to state the plan, months used and who paid}. To show what it would cost at API prices, we counted its volume: 53 batches, each sending the 18,267-character master prompt plus 200 turns with their 5-turn context, total about 6.5 million characters in ($\approx 1.6$M tokens) and about 6.4 million characters of labelled JSON out ($\approx 1.6$M tokens), at roughly four characters per token. At the Sonnet~5 list price of US\$2 per million input tokens and US\$10 per million output tokens \cite{anthropicpricing}, one pass costs about US\$3 + US\$16 $\approx$ US\$19. An interactive agent re-reads files and its own context, so actual usage was higher; we put the API-equivalent cost at US\$20--60. That is small next to the alternative: hand-labelling 10,600 turns at two minutes each would take about 350 person-hours. \Cref{sec:budget} gives the full budget.
   \item \textbf{Operational Feasibility:} The trained discriminative classifiers are compact ($<500$\,MB model checkpoints for base encoders) and execute inference on standard server GPUs without specialized distributed serving hardware. They fit directly into offline batch-processing analytics pipelines for post-call audits and customer sentiment tracking.
   \item \textbf{Legal and Regulatory Feasibility:} The research respects intellectual property and privacy requirements. The P4G corpus is an established academic benchmark with open research permissions. No proprietary or private user chat logs were collected; cross-domain commercial transfer was evaluated only on a high-fidelity synthetic benchmark generated under strict ethical guidelines.
 \end{enumerate}
-The project is therefore feasible on all four dimensions.
+The research work is feasible on all four dimensions under A1--A5. Assumption A3 is the weakest: we can show that the LLM labels are internally consistent (\Cref{sec:strategy-annotation}), but not that they match expert judgement. A4 limits the commercial claims in \Cref{sec:transfer-ablation} to synthetic data. Legal feasibility of Havn as a public service fails today for the reasons given in \Cref{sec:standards}.

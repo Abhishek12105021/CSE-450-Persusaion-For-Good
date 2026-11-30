@@ -38,11 +38,65 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     \ganttbar{5. Antiphony \& Benchmark}{2026-08-17}{2026-09-06} \\
     \ganttbar{6. Pass 3 \& Final Experiments}{2026-09-07}{2026-09-16} \\
     \ganttbar{7. Report, Poster \& Demo}{2026-09-17}{2026-09-30} \\
+    \ganttbar{7b. Havn web apps}{2026-09-20}{2026-09-25} \\
     \ganttmilestone{Showcase}{2026-09-26}
   \end{ganttchart}
-  \caption{Project timeline from 20 June to 30 September 2026. Technical work ended on 16 September; the project was presented at the departmental showcase on 26 September.}
+  \caption{Project timeline from 20 June to 30 September 2026. Model work ended on 16 September; the Havn apps were built from 20 to 25 September; the project was presented at the departmental showcase on 26 September.}
   \label{fig:gantt}
 \end{figure}
+
+\paragraph{Task assignment.} \Cref{tab:phase-owners} assigns each phase to the members whose work it was, following the contribution record in \Cref{sec:participation}. Much of the training ran in Kaggle notebooks shared between members and was pushed to GitHub by whoever collected the results, so commit history does not show authorship and we did not use it here. \pending{team to confirm the mapping of each member's work to the phases}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Members responsible for each phase}
+  \label{tab:phase-owners}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.33\textwidth} X}
+    \toprule
+    \textbf{Phase} & \textbf{Members and their parts} \\
+    \midrule
+    1. Conception and literature & All five \\
+    \rowcolor{lightbg}
+    2. Intention curation (pass 1) & All five: pilot calibration and about 200 dialogues each \\
+    3. Intention models v1--v12 & Arnob Biswas (evaluation harness, baselines, significance testing); Nawriz Ahmed Turjo (dataset structuring, token-safe augmentation, back-translation) \pending{other members' parts} \\
+    \rowcolor{lightbg}
+    4. Strategy taxonomy and annotation & Monjur Hossain Khan (annotation auditing) \pending{member(s) who ran the Claude annotation sessions} \\
+    5. Antiphony, benchmark, strategy ensembles & Abhishek Roy (Antiphony architecture, losses); Shams Hossain Simanto (synthetic generation pipeline, humanization); Abhishek Roy and Monjur Hossain Khan (multi-task strategy models and decision-combiner ensembles) \\
+    \rowcolor{lightbg}
+    6. Pass 3 and final experiments & Nawriz Ahmed Turjo (deterministic remapping); Monjur Hossain Khan (adversarial stress tests, skew and left-truncation robustness); Arnob Biswas (cross-model validation) \\
+    7. Report, poster, leaflet & Shams Hossain Simanto (EDA and publication figures) \pending{report, poster and leaflet owners} \\
+    \rowcolor{lightbg}
+    7b. Havn web apps & Nawriz Ahmed Turjo \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Plan versus actual.} The earliest written plan is the industry update we sent to Pathao on 6 August 2026 \cite{group10pathao2026}. It scoped a five-week project on intention only: finish manual labelling of the remaining four partitions (week 2), train a two-head binary-plus-modifier classifier (weeks 3--4), and compare the corrected labels with the corpus's donation field before writing up (week 5). \Cref{tab:plan-actual} compares that plan with what happened.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Original plan (6 August update) against actual progress}
+  \label{tab:plan-actual}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} X}
+    \toprule
+    \textbf{Planned} & \textbf{Actual} & \textbf{Reason for the difference} \\
+    \midrule
+    Label 1,000 dialogues with binary label and modifier & Labelled 1,017, then relabelled twice (passes 2 and 3) & Supervisor dropped the modifier; the strict pass-3 definition was added to remove hedged ``yes'' labels. \\
+    \rowcolor{lightbg}
+    Two-head classifier on a flat encoder & 14 intention architectures, ending with Antiphony & Flat encoders capped at $\approx 0.70$ Macro-F1; truncation forced the hierarchical redesign. \\
+    Compare corrected labels with the donation field & Done qualitatively (\Cref{sec:intention-annotation}); no full-corpus disagreement count reported & Time went to the added work streams below. \\
+    \rowcolor{lightbg}
+    Not planned & Strategy annotation and 19-member ensembles & Added to explain \emph{how} persuaders argue, not only whether they succeed. \\
+    Not planned & 700-dialogue commerce benchmark and ablations & Added to test transfer to the Pathao use case without real chat logs. \\
+    \rowcolor{lightbg}
+    Not planned & Havn web apps & Added for the showcase demonstration. \\
+    Report in week 5 (about 10 September) & Model work to 16 Sept, report and apps to 30 Sept & Scope grew; the schedule slipped by about three weeks. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\pending{team to reconcile dates: the 6 August update reports 204 of about 1,000 dialogues labelled, while \Cref{fig:gantt} shows Phase 2 ending on 19 July}.
 
 \Cref{tab:risk-matrix} lists the risks identified during system development and the mitigations we applied.
 
@@ -62,6 +116,9 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     \rowcolor{lightbg}
     Subjective Drift in Strategy Annotation & Data Integrity & Med & Med & Enforced 4-tier decision protocol (Removal Test, Density Cap) and automated closed-world validation checks. \\
     Tokenizer Truncation Artifacts & Evaluation Validity & Med & High & Conducted forensic token length audits; converted default right-truncation to left-truncation. \\
+    \rowcolor{lightbg}
+    Havn cold start or preemption during the live demo & Operations & High & Med & Warm the API with \texttt{/api/health} a minute before demonstrating; seeded each persuader demo account with six already-scored conversations, so the panel shows results even before live scoring starts. One preemption still happened. \\
+    Scope growth beyond the August plan & Schedule & High & Med & Not mitigated in time; report and apps slipped about three weeks (\Cref{tab:plan-actual}). \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -69,30 +126,86 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
 \subsection{Budgeting and Resource Identification}
 \label{sec:budget}
 
-\begin{keypoint}[Zero-Budget Computational Strategy]
-The project ran on a zero budget, to show that conversational AI research of publication grade can be done responsibly without institutional cluster budgets. It used the following resources:
-\begin{itemize}
-  \item \textbf{Human Capital:} Five undergraduate student researchers, who carried out domain research, manual dialogue annotation, prompt engineering, model implementation, and empirical evaluation.
-  \item \textbf{Compute Hardware:} Only free-tier cloud accelerators: Kaggle Jupyter environments with a single NVIDIA Tesla T4 GPU (16\,GB GDDR6 VRAM), 2 vCPUs, and 13\,GB system RAM. Nothing was spent on dedicated institutional compute clusters.
-  \item \textbf{Software and Checkpoints:} Open-source libraries (PyTorch, Hugging Face, Scikit-learn, XGBoost) and publicly hosted pre-trained checkpoints (RoBERTa, DeBERTa-v3, TOD-BERT, ELECTRA) under permissive research licenses.
-  \item \textbf{API Services for Synthetic Generation:} Paraphrasing and semantic verification used the free tier of the Google Gemini API. The project incurred no API costs.
-\end{itemize}
-\end{keypoint}
+The project received no funding. Earlier drafts called it a zero-budget project; that was not accurate, because the strategy annotation used a paid Claude subscription. \Cref{tab:budget} lists every resource with its cash cost and, where it was free, what it would have cost at list price. Amounts are in US dollars.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Itemised project budget (cash spent and list-price equivalent)}
+  \label{tab:budget}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{0.13\textwidth} >{\raggedleft\arraybackslash}p{0.16\textwidth}}
+    \toprule
+    \textbf{Resource} & \textbf{Usage} & \textbf{Cash spent} & \textbf{List-price equivalent} \\
+    \midrule
+    Kaggle T4 GPU & $\approx 61$ logged GPU-hours (\Cref{tab:carbon-footprint}), plus Qwen2.5 drafting runs & 0 & not priced \\
+    \rowcolor{lightbg}
+    Claude~5 Sonnet (strategy annotation) & Interactive agent session; $\approx 1.6$M tokens in, $\approx 1.6$M out per pass (\Cref{sec:feasibility}) & \pending{subscription plan $\times$ months} & 20--60 \\
+    Gemini API, \texttt{gemini-3.5-flash-lite} & Paraphrasing and labelling of 700 dialogues, free tier & 0 & \pending{token count} \\
+    \rowcolor{lightbg}
+    Open-source software and checkpoints & PyTorch, Transformers, scikit-learn, XGBoost, OPUS-MT, Qwen2.5, encoders & 0 & 0 \\
+    Modal (Havn API and models) & 2 vCPU, 4\,GiB, scale-to-zero; $\approx 0.13$ per active hour, inside the 30 monthly free credit & \pending{amount billed, expected 0} & $\approx 0.13$/h; 92/month if always on \\
+    \rowcolor{lightbg}
+    Vercel (two frontends) & Static hosting on \texttt{vercel.app} subdomains & \pending{confirm free plan} & 0 \\
+    Supabase Postgres & One project, Tokyo & \pending{confirm free plan} & 0 \\
+    \rowcolor{lightbg}
+    Claude (poster, leaflet, Havn UI mockups) & Design assistance & \pending{same subscription or separate} & -- \\
+    Poster and leaflet printing & Showcase, 26 Sept & \pending{amount} & -- \\
+    \rowcolor{lightbg}
+    Student time & Five students, 20 June -- 30 Sept & 0 (unpaid) & \pending{hours, if logged} \\
+    \midrule
+    \textbf{Total cash} & & \textbf{\pending{sum of the rows above}} & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Two resources missing from earlier drafts are now in the table: the Claude annotation and the Havn hosting. The research could not have been done for zero cash without the free GPU tier; at list prices, the cost that matters most is the annotation, which a paid human annotator would have made far larger (about 350 person-hours, \Cref{sec:feasibility}).
 
 \subsection{Economic Analysis and Financial Prospecting}
 \label{sec:economics}
 
-In emerging conversational commerce markets, micro-merchants operate very inefficiently: they spend up to 60\% of their daily labor answering inquiries that never convert. Deploying compact, discriminative intention classifiers has the following economic value:
-\begin{enumerate}
-  \item \textbf{Lead Triage Automation:} A customer support system that continuously scores purchase probability ($\hat{y}$) can route high-intent buyers to senior sales representatives automatically and send automated informational replies to casual browsers.
-  \item \textbf{Low Operating Costs:} Because Antiphony runs on standard commodity hardware ($<50$\,ms latency on single GPUs, with no need for billion-parameter LLM clusters), its deployment costs are orders of magnitude lower than those of querying proprietary commercial LLM APIs (\$0.00002 per turn vs. \$0.02+ per API call).
-  \item \textbf{Sales Coaching and Quality Assurance:} Measuring how persuader strategies are distributed across sales teams identifies the rhetorical patterns that work, which improves staff training in non-profit fundraising and retail commerce.
-\end{enumerate}
+Earlier drafts claimed that sellers spend 60\% of their day on chats that never convert and that our model costs US\$0.00002 per turn against US\$0.02 for an LLM call. Neither figure had a source, and we have removed both. This section rebuilds the analysis from measured costs and labelled assumptions. We have no revenue and no customer, so every revenue figure below is a scenario, not a forecast.
+
+\paragraph{Market.} Bangladesh's e-commerce market was about US\$7.5 billion in 2024 \cite{dailystar2025ecab}, with 200,000--350,000 businesses selling through Facebook \cite{bss2026eid,tbs2021fcommerce} (\Cref{sec:market}).
+
+\paragraph{Cost per scored message.} \Cref{tab:unit-cost} compares the cost of scoring one conversation state with our model and with a large LLM API. Our cost comes from Modal's prices (US\$0.047 per core-hour and US\$0.008 per GiB-hour \cite{modalpricing}), which make the Havn container (2 cores, 4\,GiB) cost US\$0.126 per active hour.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Unit cost of scoring one 20-turn conversation state}
+  \label{tab:unit-cost}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth} X >{\raggedleft\arraybackslash}p{0.15\textwidth}}
+    \toprule
+    \textbf{Option} & \textbf{Calculation and assumptions} & \textbf{US\$ per score} \\
+    \midrule
+    Antiphony on Havn's CPU container & US\$0.126 per hour $\div$ 2,400 scores per hour, assuming 1.5\,s per score on 2 vCPU (measured: 0.38\,s on 8 CPU cores) and a busy queue & $\approx 0.00005$ \\
+    \rowcolor{lightbg}
+    Claude Sonnet~5 API & $\approx 850$ input tokens (dialogue plus instructions) $\times$ US\$2/M $+$ 20 output tokens $\times$ US\$10/M \cite{anthropicpricing} & $\approx 0.002$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+At full load our model is about 40 times cheaper per score. At low load the comparison reverses: a container kept warm for one score an hour costs US\$0.126 for that score. Scale-to-zero avoids that idle cost but brings the 35--65\,s cold start.
+
+\paragraph{Revenue model (scenario).} One plausible model is a monthly subscription for page sellers who use a shared inbox with the intent panel. We assume a price of Tk~500 (about US\$4 at Tk~120 per US\$) per seller per month. We have no willingness-to-pay data; the price is an assumption to test, not a finding. Monthly costs: one always-warm container at US\$92 (enough for a few hundred low-volume sellers, since one container scores about 2,400 messages an hour), database and frontend hosting on paid tiers at about US\$45 \pending{check current Supabase and Vercel paid-tier prices}, and a part-time maintainer at Tk~40,000 (about US\$330). Total: about US\$470 per month.
+
+\paragraph{Break-even and return.} Break-even is $470 / 4 \approx 118$ paying sellers. With 1,000 sellers, monthly revenue is US\$4,000 against costs of about US\$800 (more containers and a full-time maintainer would be needed well before that), a margin of about 80\% before marketing and sales. The development investment to date is unpaid student time plus the small cash items in \Cref{tab:budget}, so return on cash invested is not a useful measure; the real cost of reaching a product is the work listed in \Cref{sec:commercialisation}, chiefly Bangla support and a consented pilot. The scenario rests on three untested assumptions: sellers will pay Tk~500, the model works on real Banglish chats, and the score changes how sellers spend their time. The acceptance test proposed in \Cref{sec:acceptance} is the cheapest way to test the third.
+
+\paragraph{Value to a seller.} If a seller handles $n$ chats a day, spends $m$ minutes on each, and the panel lets them skip a share $s$ of low-intent chats without losing sales, they save $n \cdot m \cdot s$ minutes a day. We have no measured values for $n$, $m$ or $s$; with $n=50$, $m=3$ and $s=0.2$, the saving is 30 minutes a day. Any of these numbers could be off by a factor of several.
 
 \subsection{Sustainability in Business and Commercialisation}
 \label{sec:commercialisation}
 
-To remain commercially viable after the course, the framework can be adapted as an open-core software library or integrated into social commerce CRM platforms (e.g., Messenger management dashboards). Maintaining operational viability requires: (i) periodic retraining as colloquial slang and product catalogs shift, (ii) establishing data feedback loops where sales reps flag false positives, and (iii) containerizing the inference pipeline into lightweight Docker microservices.
+There is no commercial agreement. Pathao suggested the problem but has not committed to a pilot, and no other partner is involved. The concrete path we propose with Pathao is:
+\begin{enumerate}
+  \item Send Pathao the final report, the Havn links and the model card (\Cref{app:modelcard}) \pending{owner and date}.
+  \item Propose a pilot with five to ten Pathao Courier merchants who agree to share chat logs. Buyers would be told their chats are analysed, and the logs anonymised before use, as the Personal Data Protection Act 2026 requires (\Cref{sec:standards}).
+  \item Retrain on those logs, adding Bangla and Banglish, and run the acceptance test of \Cref{sec:acceptance}.
+  \item If the pilot shows that sellers act on the score, offer the model as a feature of the Pathao merchant panel, which already shows delivery-success history \cite{futurestartup2019pathao}, running on Pathao's own servers as Pathao asked.
+\end{enumerate}
+If Pathao declines, the fallback is to keep the code open: Havn is released under Apache-2.0, so another platform or a student team can pick it up.
+
+\textbf{Maintainer after the course.} No one has agreed to maintain the system after the course. Nawriz Ahmed Turjo holds the hosting accounts (\Cref{sec:deployment}). \pending{team to name a maintainer and a period, or state the date the demonstration will be shut down}. Keeping it running needs: retraining as slang and product mixes change; a feedback loop in which sellers flag wrong scores; a CI pipeline (\Cref{sec:implementation}); and the privacy fixes listed in \Cref{sec:standards}.
 
 \section{Individual and Teamwork}
 \label{sec:team}
@@ -104,8 +217,8 @@ The capstone project was executed by five undergraduate students in the Departme
 
 The project repository and research chronicle record the following contributions:
 \begin{itemize}
-  \item \textbf{Dataset Annotation and Ground Truth Curation:} All five team members took part in the five-way pilot calibration, and each independently hand-annotated approximately 200 dialogues to build the primary 1,017-dialogue P4G ground-truth corpus. Team members also ran the independent second-pass agreement study (154 dialogues) and the terminal stance verification of the 81 rechecked dialogues.
-  \item \textbf{Strategy Annotation and Taxonomic Validation:} The multi-label strategy annotation of the $10{,}600$ Persuader turns was split into four rater segments, run under human checkpoints and distributed audit panels: Segment 1 (Turns 1--2,000; Track A), Segment 2 (Turns 2,001--4,000 and 6,001--7,000; Track B), Segment 3 (Turns 4,001--6,000; Calibration Track), and Segment 4 (Turns 7,001--10,600; Track C). An automated annotation validation script cross-checked category hierarchies throughout, enforced single-utterance strategy ceilings, and eliminated label drift.
+  \item \textbf{Dataset Annotation and Ground Truth Curation:} All five team members took part in the five-way pilot calibration, and each independently hand-annotated approximately 200 dialogues to build the primary 1,017-dialogue P4G ground-truth corpus. The lead annotator double-passed 154 dialogues for the test-retest check \pending{name}, and team members ran the terminal stance verification of the 81 rechecked dialogues.
+  \item \textbf{Strategy Annotation:} A Claude~5 Sonnet agent labelled the $10{,}600$ Persuader turns in four runs (Segments 1--4, \Cref{sec:strategy-annotation}), each approved after its first batch by a team member \pending{name the member(s) who drove and signed off each run}. An automated validation script checked the category hierarchy and the six-label ceiling on every batch.
   \item \textbf{Synthetic E-Commerce Benchmark Audit:} All team members took part in the 100\% manual verification of the 700 synthetic negotiation dialogues, checking conversational consistency, correcting label drift, and validating reversal turn markers.
   \item \textbf{Functional Engineering and Module Allocations:}
     \begin{itemize}
@@ -115,7 +228,34 @@ The project repository and research chronicle record the following contributions
       \item \textbf{Monjur Hossain Khan:} Coordinated cross-domain adversarial stress-testing, robustness benchmarking under temporal skew and left-truncation, and quality assurance auditing, alongside strategy annotation auditing, multi-task strategy modeling, loss formulation, and calibrated decision-combiner ensembles.
       \item \textbf{Shams Hossain Simanto:} Designed the three-stage synthetic e-commerce dialogue generation pipeline, conversational humanization and micro-jitter modules, exploratory data analysis scripts, and publication visualization generation.
     \end{itemize}
+  \item \textbf{Havn Web Applications:} Nawriz Ahmed Turjo designed, built, tested and deployed both apps (frontends, FastAPI backend, model integration, Modal, Vercel and Supabase deployment) between 20 and 25 September 2026.
 \end{itemize}
+
+Multi-task strategy modeling, loss formulation and the decision-combiner ensembles appear under both Abhishek and Monjur. \pending{team to state which parts each of the two did (e.g.\ which ensemble members, the XGBoost stacker search, the blend), so the two entries no longer overlap}.
+
+\paragraph{Participation in decisions and timeliness.} \Cref{tab:decisions} records the main project decisions and who took part. \pending{team to fill in who took part in each decision and whether each member delivered their parts on the agreed dates}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Main project decisions and participation}
+  \label{tab:decisions}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} X}
+    \toprule
+    \textbf{Decision} & \textbf{When} & \textbf{Who decided, who took part} \\
+    \midrule
+    Pursue commitment prediction on P4G after the Pathao meetings & June 2026 & \pending{} \\
+    \rowcolor{lightbg}
+    Drop the modifier task (pass 2) & August 2026 & Supervisor directive; team carried it out \\
+    Strict unconditional definition (pass 3) & September 2026 & \pending{} \\
+    \rowcolor{lightbg}
+    Use an LLM agent for strategy labels & July 2026 & \pending{} \\
+    Ship the power-mean blend over XGBoost & September 2026 & \pending{} \\
+    \rowcolor{lightbg}
+    Build Havn for the showcase & September 2026 & \pending{} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \subsection{Collaboration and Conflict Resolution}
 \label{sec:collaboration}
@@ -129,17 +269,37 @@ The team collaborated through shared cloud repositories, standard Jupyter notebo
 \subsection{Leadership and Direction}
 \label{sec:leadership}
 
-The team set technical direction through a clear division of tasks and by planning ahead for recovery. When the supervisor directed us to drop the modifier head and tighten the commitment definition, the team stopped the unproductive multi-task branches and refactored the entire evaluation harness within 72 hours.
+\pending{team to name the team lead, or state that there was none and how direction was set instead}. Each work stream had members responsible for it (\Cref{tab:phase-owners}), and they set the technical direction within that stream. The supervisor, \SupervisorName, set direction at two points: dropping the modifier task and tightening the commitment definition. After that directive the team stopped the multi-task branches and refactored the evaluation harness within 72 hours.
+
+\paragraph{How members were heard.} Disagreements were settled by evidence (\Cref{sec:collaboration}): a disputed label was re-read by the panel, and a disputed model choice was settled by a run. Decisions were discussed in the bi-weekly sync meetings. \pending{team to give one example where a member's objection changed a decision}.
+
+\paragraph{Motivation.} \pending{team to describe how members were kept motivated, e.g.\ stream ownership or the fixed showcase date of 26 September}.
 
 \subsection{Multidisciplinary Engagement}
 \label{sec:multidisciplinary}
 
-The project drew on several academic disciplines:
-\begin{itemize}
-  \item \textbf{Behavioral Psychology and Rhetoric:} Translating Cialdini's influence theory \cite{cialdini2001influence} and sequential compliance tactics \cite{freedman1966compliance,cialdini1975reciprocal} into a formal computational taxonomy.
-  \item \textbf{Computational Linguistics and Pragmatics:} Analyzing conversational implicature, speech acts, and turn-taking discourse dynamics.
-  \item \textbf{E-Commerce and Emerging Market Economics:} Basing the adversarial benchmark scenarios on how mobile social commerce works in practice in Bangladesh.
-\end{itemize}
+All five members are computer science students. The project needed knowledge from three other fields, and \Cref{tab:multidisciplinary} shows how we engaged with each and where the engagement fell short.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Disciplines, how we engaged them, and the gaps}
+  \label{tab:multidisciplinary}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth} X X}
+    \toprule
+    \textbf{Discipline} & \textbf{What we did} & \textbf{Gap} \\
+    \midrule
+    Social psychology of persuasion & Built the taxonomy from Cialdini \cite{cialdini2001influence}, compliance-gaining studies \cite{freedman1966compliance,cialdini1975reciprocal} and Petrova et al.\ \cite{petrova2026revisiting}; the Removal Test came from reading these definitions closely. & No psychologist reviewed the taxonomy or the labels. \\
+    \rowcolor{lightbg}
+    Linguistics and pragmatics & The pass-3 definition of commitment rests on how hedges, deferrals and conditionals work in speech (\Cref{sec:intention-annotation}). & Built from the literature and our own reading, without a linguist. \\
+    Business and e-commerce operations & The problem came from Pathao Ltd.\ (\Cref{sec:market}); buyer archetypes and merchant personas for the benchmark reflect Bangladeshi chat commerce. & Two informal meetings at the start; no merchant, buyer or Pathao staff member reviewed the benchmark or used Havn. \\
+    \rowcolor{lightbg}
+    Law and ethics & Read Bangladesh's data protection law, the ACM and IEEE codes and the NIST AI RMF (\Cref{sec:standards}). & No legal or ethics review; BUET's ethics process was not used because no human subjects were recruited. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+We did not engage domain experts, end users or other BUET departments after the initial Pathao meetings. The gaps in the right-hand column are the main limit on how far the results transfer to real use. \pending{team to add any further contact with Pathao, other departments or outside experts that took place}.
 
 \section{Impact on Society}
 \label{sec:society}
@@ -156,8 +316,21 @@ The models offer several social and commercial benefits:
 Like all persuasive technologies, computational persuasion models carry dual-use risks:
 \begin{itemize}
   \item \textbf{Automated Exploitative Persuasion:} Malicious actors could use strategy optimization models to build predatory chatbots that systematically exploit psychological vulnerabilities (e.g., targeting low-income or elderly users with coercive debt-financing or deceptive gambling products).
-  \item \textbf{Mitigation:} In accordance with IEEE 7000 value-based design, this project limited its scope to \textit{discriminative analysis and understanding} and deliberately left out natural language generation (NLG) engines that could carry out persuasive manipulation autonomously.
+  \item \textbf{Mitigation:} In line with IEEE~7000 value-based design, the project builds classifiers only and leaves out any generator that could write persuasive replies on its own.
 \end{itemize}
+
+\subsection{Health, Safety, Cultural and Legal Impacts}
+\begin{itemize}
+  \item \textbf{Health.} Persuasion aimed at money can cause stress and regret, most of all for people under financial strain. A tool that tells a seller which buyer is close to committing could be used to push that buyer harder at the moment they are most likely to give in. The pressure categories in the strategy output (Threat and Pressure, Urgency and Scarcity) make that kind of push visible to an auditor; they do not stop it.
+  \item \textbf{Safety.} The system controls nothing physical, so the safety risks are financial and informational: a wrong high score may lead a seller to ship on cash on delivery to a buyer who then refuses the parcel, and a wrong low score may lead a seller to ignore a genuine buyer. Both are bounded by the error rates in Chapter~5, which come from small, partly synthetic test sets.
+  \item \textbf{Cultural.} The taxonomy and the intention labels come from US crowd workers discussing a US charity. Bargaining is normal in Bangladeshi commerce; a model trained on P4G may read haggling as reluctance. We have not tested this (\Cref{sec:equity}).
+  \item \textbf{Legal.} Under Bangladesh's Personal Data Protection Act 2026, analysing a buyer's messages to predict their behaviour is processing of personal data and needs informed, explicit consent \cite{dailystar2025pdpo}. The research did not process real users' data. Havn, as deployed, does (\Cref{sec:standards}).
+\end{itemize}
+
+\subsection{Covert Scoring and Consent}
+Havn scores every donor and buyer message and shows the result only to the other side. The persuadee is not told, on sign-up or in the chat, that a model reads their messages. Earlier drafts presented this invisibility as a design strength. It protects the persuadee from seeing a label about themselves, but it also means they cannot object to being profiled. In a classroom demonstration with demo accounts the harm is small. In real use it would be covert profiling, and it conflicts with the consent rule above and with ACM~1.6.
+
+A deployment would need, at minimum: a notice at registration and in each chat that messages are analysed by AI for the other party; a way to opt out, with the conversation continuing unscored; a way to see and delete one's data; and a fixed retention period for scores. Whether to show persuadees their own score is a separate design question; we lean against it, since a visible score invites gaming, but the notice and the opt-out do not depend on that choice. \pending{team to decide whether to add a notice to the live demo now}.
 
 \section{Environmental Impact and Life Cycle Sustainability}
 \label{sec:sustainability}
@@ -190,32 +363,166 @@ Following current guidance on sustainable computing \cite{strubell2019energy,lac
   \footnotesize{\newline *Note: Energy computed assuming continuous 70\,W GPU draw; carbon emissions estimated using regional grid carbon intensity factors of $0.50$--$0.70$\,kg CO$_2$e/kWh \cite{lacoste2019quantifying}. Excludes unlogged exploratory runs and CPU data preparation.}
 \end{table}
 
-The total estimated carbon footprint of $\approx 2.5$\,kg CO$_2$e is modest (comparable to driving an average passenger vehicle for less than 10 kilometers).
+The development estimate of $\approx 2.5$\,kg CO$_2$e covers logged GPU training only. The rest of the life cycle is below.
+
+\subsection{Third-Party API Usage}
+Three hosted LLMs did part of the work: Claude~5 Sonnet for the strategy labels ($\approx 1.6$M input and $\approx 1.6$M output tokens per pass, more in practice; \Cref{sec:feasibility}), Gemini for paraphrasing and labelling 700 dialogues, and an LLM for the intention cross-check. Neither Anthropic nor Google publishes energy per token, so we cannot convert this usage into kWh with any confidence, and the table above omits it. We report the token volumes so the figure can be added once providers publish factors. For scale, published estimates for large-model inference span more than an order of magnitude, so the API share could be smaller or larger than the GPU training share. The Qwen2.5 drafting ran on Kaggle GPUs and is also missing from the table because those runs were not logged.
+
+\subsection{Operation}
+Havn runs on one 2-vCPU container that scales to zero after 15 idle minutes, so it draws power only during use. Assuming about 10\,W per vCPU share, an active hour uses about 0.02\,kWh. At demonstration use of about 20 active hours a month that is 0.4\,kWh and 0.2--0.3\,kg CO$_2$e a month; an always-on container would use about 15\,kWh and 7--10\,kg CO$_2$e a month. The 10\,W figure is an assumption, since Modal does not report energy. The Vercel frontends and the Supabase database add small, unmeasured amounts.
+
+\subsection{Retirement of the System and Data}
+When the demonstration ends (\Cref{sec:deployment}), retirement means: deleting the Modal app and its volume of checkpoints, deleting the Supabase project with all registered accounts and messages, removing the two Vercel projects, and announcing the shutdown on the repository. The research artefacts (labels, benchmark, notebooks) stay in the repository; trained checkpoints should be archived once in a public model store instead of being kept on several services. No hardware was bought, so there is no equipment to dispose of. \pending{team to set the retirement date and the person who carries it out}.
+
+\subsection{Mitigations}
+\begin{itemize}
+  \item Train once on one shared GPU and reuse checkpoints: the served models are copies of research checkpoints, not retrained for the apps.
+  \item Serve on CPU with scale-to-zero, so no accelerator sits idle.
+  \item Use small encoders (about 184M parameters for DeBERTa-v3-base) instead of calling a large LLM for every message, which also removes recurring API use in operation.
+  \item Delete user data and hosting at retirement rather than leaving an idle database running.
+  \item Not yet done: quantizing the served models, which would cut CPU time per score, and logging GPU-hours for every run, which would close the gaps in the table above.
+\end{itemize}
 
 \section{Ethics}
 \label{sec:ethics}
 
 \subsection{Equity and Inclusivity}
 \label{sec:equity}
-The project has significant linguistic and cultural limitations:
-\begin{itemize}
-  \item \textbf{Linguistic Exclusion:} All the datasets and models we studied are English only. This excludes non-English speakers and fails to capture the code-mixed dialects (e.g., Banglish) prevalent in South Asian social commerce.
-  \item \textbf{Cultural Specificity:} The P4G corpus reflects Western, North American conversational norms regarding charitable giving. Applying these rhetorical taxonomies to non-Western contexts without cultural adaptation may introduce systematic evaluation bias.
-\end{itemize}
+\paragraph{Language and culture.} All data and models are English only, and P4G reflects how US crowd workers talk about giving. The target users, Bangladeshi page sellers and their buyers, often write in Bangla or in Banglish. On such messages the models are untested and will likely score worse. \Cref{tab:equity} lists each exclusion, what we did about it within the project, and what a deployment would need.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Identified exclusions and how they are addressed}
+  \label{tab:equity}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth} X X}
+    \toprule
+    \textbf{Exclusion} & \textbf{Done in this project} & \textbf{Required before real use} \\
+    \midrule
+    English only & Nothing in the models. The commerce benchmark uses local terms (``taka'', cash on delivery) but is still English. & Retrain with a multilingual encoder (BanglaBERT, XLM-R) on consented Bangla and Banglish chats; report accuracy per language. \\
+    \rowcolor{lightbg}
+    Western giving norms in P4G & The pass-3 commitment rule is defined by what the persuadee says, not by cultural cues. & Re-check the 41-strategy taxonomy with Bangladeshi fundraisers; some categories (e.g.\ in-group appeal) may work differently. \\
+    Writing style & Not measured. & Test whether short, informal or non-native messages get systematically lower scores; a seller who trusts the score would then reply more slowly to those buyers. \\
+    \rowcolor{lightbg}
+    Accessibility of Havn & ARIA labelling, form errors linked to fields, live status regions, responsive layout to 390\,px; automated scan of four pages (\Cref{tab:axe}). & Fix contrast and keyboard access to the chat thread; full WCAG~2.2 AA audit including screen-reader tests. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Fairness across user groups.} We ran no fairness analysis. Havn collects no demographic data, so it cannot measure error rates by group. P4G does include survey data on its participants, which would allow a check of whether intention errors differ by gender, age or income; we did not run it. This is the most direct fairness test available and belongs in future work.
+
+\paragraph{Accessibility check.} On 30 November 2026 we ran the axe-core~4.10 automated checker on the deployed apps, signed in with the demo accounts, using the WCAG~2.0, 2.1 and 2.2 A and AA rules \cite{wcag22}. \Cref{tab:axe} gives the results.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Automated WCAG A/AA check of the deployed Havn pages (axe-core 4.10)}
+  \label{tab:axe}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.34\textwidth} c X}
+    \toprule
+    \textbf{Page} & \textbf{Rules passed} & \textbf{Failures} \\
+    \midrule
+    Persuasion sign-in & 27 & Colour contrast: 4 elements \\
+    \rowcolor{lightbg}
+    Fundraiser overview & 20 & Colour contrast: 16 elements \\
+    Fundraiser inbox (1038\,px, AI panel as drawer) & 23 & Colour contrast: 26 elements; chat thread scroll area not reachable by keyboard \\
+    \rowcolor{lightbg}
+    Merchant inbox (buyer-seller app) & 23 & Colour contrast: 23 elements; chat thread scroll area not reachable by keyboard \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Two problems recur. The first is low-contrast secondary text (labels, timestamps, unread counts, section eyebrows), which fails WCAG~1.4.3 and affects users with low vision. The second is the scrollable chat thread, which cannot receive keyboard focus, so a keyboard-only user cannot scroll back through a conversation (WCAG~2.1.1). Both are fixable in the shared CSS and one \texttt{tabindex} attribute. No other rule failed on these pages. Automated checkers cover only part of WCAG; we did not test screen readers or full keyboard journeys.
 
 \subsection{Accountability and Personal Responsibility}
 \label{sec:accountability}
-The authors take full personal and academic responsibility for the integrity, methodology, and reported metrics of this report. The report discloses its failures openly (e.g., the early training collapse caused by the checkpoint-selection metric, tokenizer truncation artifacts, and the rejection of the XGBoost stacker) for the sake of scientific accountability.
+The five authors are jointly responsible for the integrity, methods and reported numbers of this report. It reports its failures as well as its results: the training collapse from the checkpoint-selection metric, the truncation artefact, the XGBoost stacker loss, and objective O3 being only partly met.
+
+\paragraph{Responsibility for the deployed Havn apps.} Havn is live on the public internet, so responsibility has to be specific:
+\begin{itemize}
+  \item \textbf{Availability, data and security:} Nawriz Ahmed Turjo, who operates the deployment and holds the hosting accounts. This covers outages, the stored accounts and messages, a data breach, and deleting user data on request.
+  \item \textbf{Model behaviour:} the member who trained each served model (\Cref{tab:phase-owners}) answers for its documented performance and limits, recorded in the model card (\Cref{app:modelcard}). A wrong score is expected at the error rates reported; a score that is wrong in a systematic way (for example, against one writing style) is a defect the team must investigate.
+  \item \textbf{Decisions taken on a score:} the fundraiser or merchant. The panel is advisory and the model never acts. The app does not yet say this on screen; it should.
+  \item \textbf{The demonstration as a whole:} the team, under the supervision of \SupervisorName.
+\end{itemize}
+Failures so far: one container preemption during a demonstration, and the two bugs caught in browser testing (\Cref{sec:havn-impl}). There is no incident log or user-facing contact. \pending{team to add a contact address to the apps and state how a user can ask for their data to be deleted}.
 
 \subsection{Proper Use of Intellectual Property}
 \label{sec:ip}
-All third-party assets, pre-trained model checkpoints, and open-source packages are used in compliance with their respective academic and open-source licenses:
-\begin{itemize}
-  \item \textbf{Datasets:} The Persuasion for Good (P4G) corpus \cite{wang2019persuasion} is an open-source dataset released under the Apache License 2.0. We obtained it directly from ConvoKit \cite{chang2020convokit} (\texttt{persuasionforgood-corpus}), which redistributes it under the same license, and cite the original authors as the license requires.
-  \item \textbf{Pre-Trained Encoders:} RoBERTa, DeBERTa-v3, TOD-BERT, and ELECTRA are distributed under Apache 2.0 and MIT open-source licenses.
-  \item \textbf{Disclosure of Generative AI Assistance:} Following BUET academic integrity standards, we disclose our use of generative AI tools: (i) Anthropic Claude 5 was used for multi-label persuasion strategy annotation under human checkpoints, (ii) the Google Gemini 3.5 Flash API was used for organic paraphrasing in synthetic e-commerce dialogue generation, and (iii) the project poster and leaflet were designed with the help of Claude AI.
-\end{itemize}
+\Cref{tab:licences} lists every third-party asset with its licence, checked on the model card or repository on 30 November 2026. The P4G corpus \cite{wang2019persuasion} came from ConvoKit \cite{chang2020convokit} (\texttt{persuasionforgood-corpus}), which redistributes it under Apache-2.0; we cite the original authors as the licence requires.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Third-party assets and licences}
+  \label{tab:licences}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} X}
+    \toprule
+    \textbf{Asset} & \textbf{Licence} & \textbf{Obligation and how we meet it} \\
+    \midrule
+    P4G corpus (via ConvoKit) & Apache-2.0 & Attribution: cited throughout. \\
+    \rowcolor{lightbg}
+    RoBERTa-base, RoBERTa-large; DeBERTa-v3-base & MIT & Keep notice; Havn vendors only tokenizer and config files, under their own licences. \\
+    ELECTRA-base discriminator & Apache-2.0 & Attribution. \\
+    \rowcolor{lightbg}
+    TOD-BERT (\texttt{TODBERT/TOD-BERT-JNT-V1}) & BSD-2-Clause (GitHub repository \cite{todbertrepo}; the model card states none) & Keep copyright notice. \\
+    OPUS-MT en-fr, fr-en, de-en & Apache-2.0 & Attribution \cite{tiedemann2020opusmt}. \\
+    \rowcolor{lightbg}
+    OPUS-MT en-de & CC-BY-4.0 \cite{opusmtende} & Attribution required: given here and in \Cref{sec:tools}. \\
+    Qwen2.5-7B and 32B Instruct & Apache-2.0 & Attribution \cite{qwen2025qwen25}. \\
+    \rowcolor{lightbg}
+    Qwen2.5-72B Instruct & Qwen License Agreement & Commercial use above 100 million monthly users needs a separate licence; not relevant at our scale. Generated dialogues are our output. \\
+    PyTorch & BSD-3-Clause-style & Keep notice. \\
+    \rowcolor{lightbg}
+    Transformers; XGBoost & Apache-2.0 & Attribution. \\
+    scikit-learn & BSD-3-Clause & Keep notice. \\
+    \rowcolor{lightbg}
+    FastAPI, SQLAlchemy, Pydantic (Havn) & MIT & Keep notice. \\
+    Taxonomy structure of Petrova et al.\ \cite{petrova2026revisiting} & Academic work & Credited in \Cref{sec:strategy-annotation}; our definitions are a reconstruction, not a copy of their file. \\
+    \rowcolor{lightbg}
+    Gemini API free tier & Gemini API terms \cite{geminiterms} & Free-tier inputs may be used by Google and read by human reviewers \cite{geminipricing}; we sent only synthetic dialogues, never personal data. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Our own outputs.} The Havn code is released under Apache-2.0 with a \texttt{NOTICE} file that keeps third-party data under its own terms. \pending{team to choose and state a licence for the research repository, the strategy labels and the commerce benchmark}.
+
+\paragraph{Disclosure of generative AI use.} Following BUET academic integrity rules, we used generative AI as follows:
+\begin{enumerate}
+  \item \textbf{Data production.} Claude~5 Sonnet produced all strategy labels (\Cref{sec:strategy-annotation}); Qwen2.5 drafted the commerce dialogues and Gemini paraphrased and labelled them, before a full team audit (\Cref{sec:synthetic-benchmark}); an LLM cross-checked the human intention labels (\Cref{sec:intention-annotation}).
+  \item \textbf{Software.} The Havn interface was prototyped with Claude Design. \pending{state whether a coding assistant wrote Havn or research code}.
+  \item \textbf{Report writing.} Drafts of this report were produced with LLM assistance from prompts written by the team; the conflict register in \Cref{app:conflicts} records claims from those drafts that we found wrong and corrected. \pending{name the tools used for the original drafts}. This revision, made in response to the supervisor's audit in November 2026, was drafted with Anthropic's Claude (through Claude Code) working from the project repositories; the team reviewed the changes and is responsible for the result.
+  \item \textbf{Poster and leaflet.} Designed with help from Claude.
+\end{enumerate}
 
 \subsection{Professionalism and Ethical Codes}
 \label{sec:codes}
-The project follows professional engineering ethics as set out in the ACM Code of Ethics \cite{acmcode} and the IEEE Code of Ethics \cite{ieeecode}. We aim for computational capabilities to advance human understanding while actively reducing the risks of technological harm.
+\Cref{tab:ethics-codes} links specific project decisions to clauses of the ACM Code of Ethics (2018) \cite{acmcode} and the IEEE Code of Ethics (Policy 7.8, items numbered 1--10) \cite{ieeecode}. It also records one place where we fall short.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Project decisions mapped to ACM and IEEE code clauses}
+  \label{tab:ethics-codes}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth} X}
+    \toprule
+    \textbf{Clause} & \textbf{Decision or practice} \\
+    \midrule
+    ACM 1.2 Avoid harm; IEEE 1 (public welfare) & We built classifiers only and no generator of persuasive replies; the Havn AI never writes to the persuadee. \\
+    \rowcolor{lightbg}
+    ACM 1.3 Be honest; IEEE 5 (realistic claims, correct errors) & We report O3 as partly met, the strategy labels as LLM output, and the 92.21\% figure as test-retest; we corrected unsupported figures (the 60\% labour share, the per-call costs) and mismatched references. \\
+    ACM 1.4 Be fair & Exclusions by language and writing style are listed with the work they need (\Cref{tab:equity}); we did not deploy to Bangla-speaking users. \\
+    \rowcolor{lightbg}
+    ACM 1.5 Respect creative work; IEEE 5 (credit others) & Taxonomy credited to Petrova et al.; every licence listed in \Cref{tab:licences}. \\
+    ACM 1.6 Respect privacy; IEEE 1 (protect privacy) & Synthetic data instead of collected chat logs; Havn stores no email or phone; passwords and session tokens hashed. \emph{Shortfall:} Havn scores persuadees without telling them (\Cref{sec:society}). \\
+    \rowcolor{lightbg}
+    ACM 2.5 Thorough evaluation of impacts and risks & Ablations and a last-turn control test whether the model uses the dialogue or only the closing words; the risk table covers dual use. \\
+    ACM 2.9 Robustly and usably secure systems & Role isolation tested on every persuadee response; OWASP gaps listed (\Cref{sec:standards}). \\
+    \rowcolor{lightbg}
+    ACM 3.1 Public good as the central concern & Pressure strategies stay visible as labels, so the tool can audit persuasion as well as assist it. \\
+    IEEE 6 (work within competence, disclose limits) & Model card states out-of-scope uses; Havn is labelled a demonstration. \\
+    \rowcolor{lightbg}
+    IEEE 10 (support colleagues) & Credit split by evidence in \Cref{sec:participation}, with the overlap corrected. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

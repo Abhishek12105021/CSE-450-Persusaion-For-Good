@@ -2,7 +2,7 @@
 \chapter{Investigation and Evaluation}
 \label{ch:evaluation}
 
-\section{Experimental Investigation Setup}
+\section{Experimental Investigation}
 \label{sec:investigation}
 
 We test the proposed architectural and methodological hypotheses through experiments on three separate dialogue datasets.
@@ -38,7 +38,7 @@ All intention experiments use stratified 70\% / 15\% / 15\% train/validation/tes
   \item \textbf{Decision Threshold Calibration:} For binary intention models, optimal thresholds $\theta^* \in [0.10, 0.90]$ are selected via grid search on the validation split to maximize validation Macro-F1, and evaluated out-of-fold on the test split. We report both default ($\theta=0.50$) and tuned thresholds.
 \end{itemize}
 
-\section{Corpus Dynamics and Strategy Exploratory Data Analysis}
+\subsection{Corpus Dynamics and Strategy Exploratory Data Analysis}
 \label{sec:strategy-eda}
 
 Prior to modeling, we ran an exploratory data analysis (EDA) over the $10{,}600$ Persuader turns of the multi-label strategy corpus. \Cref{fig:eda-grid-1,fig:eda-strat-pos,fig:eda-grid-3} show six of the resulting distributions.
@@ -95,17 +95,17 @@ Prior to modeling, we ran an exploratory data analysis (EDA) over the $10{,}600$
   \label{fig:eda-grid-3}
 \end{figure}
 
-\subsection{Key Analytical EDA Takeaways}
+\subsubsection{Key Analytical EDA Takeaways}
 \begin{enumerate}
   \item \textbf{High Multi-Label Density:} $48.9\%$ of turns carry 2 or more strategy labels (\Cref{fig:eda-labels}), showing that human persuasion utterances pack multiple rhetorical acts into single turns (e.g., small talk greeting + factual charity inquiry).
   \item \textbf{Dominance of Relational Scaffolding:} \texttt{Relational and Interactive} ($46.2\%$) and \texttt{Information Provision} ($36.1\%$) dominate the category distribution (\Cref{fig:eda-cat-prev}). Hard pressure tactics (\texttt{Threat and Pressure} at $2.3\%$, \texttt{Urgency and Scarcity} at $1.5\%$) are deployed sparingly.
   \item \textbf{Pronounced Positional Trajectory:} Strategy deployment varies systematically across turn positions (\Cref{fig:eda-strat-pos}): \texttt{rapport\_building} and \texttt{source\_related\_inquiry} peak in turns 1--3; factual statistics and emotional appeals dominate middle turns (turns 4--8); while \texttt{donation\_procedure\_information}, \texttt{gratitude\_and\_appreciation}, and \texttt{incremental\_ask} concentrate in closing turns (turns 9--14).
 \end{enumerate}
 
-\section{Intention Classification Results Across Three Passes}
+\subsection{Intention Classification Results Across Three Passes}
 \label{sec:intention-results}
 
-\subsection{Part 1: Results on the First-Pass Dataset (Binary + Modifier)}
+\subsubsection{Part 1: Results on the First-Pass Dataset (Binary + Modifier)}
 \Cref{tab:results-part1} reproduces all results evaluated on the original two-field dataset ($738$ \texttt{yes} / $279$ \texttt{no}), tracking the architectural lineage from M1 to M12 across RoBERTa, DeBERTa, and TOD-BERT.
 
 \begin{table}[p]
@@ -227,7 +227,7 @@ Prior to modeling, we ran an exploratory data analysis (EDA) over the $10{,}600$
 =============================================================
 \end{terminalbox}
 
-\subsection{Part 2: Results on the Second-Pass Dataset (Modifier Dropped)}
+\subsubsection{Part 2: Results on the Second-Pass Dataset (Modifier Dropped)}
 \Cref{tab:results-part2} details the comparison between the Decoupled Single-Stream Baseline and the Dual-Stream Antiphony architecture on the second-pass dataset ($738$ \texttt{yes} / $279$ \texttt{no}).
 
 \begin{table}[htbp]
@@ -278,7 +278,7 @@ Prior to modeling, we ran an exploratory data analysis (EDA) over the $10{,}600$
   \end{tabularx}
 \end{table}
 
-\subsection{Part 3: Results on the Third-Pass Dataset (Strict Commitment)}
+\subsubsection{Part 3: Results on the Third-Pass Dataset (Strict Commitment)}
 \Cref{tab:results-part3} evaluates the Decoupled Single-Stream Baseline and Dual-Stream Antiphony retrained from scratch on the strict third-pass dataset ($694$ \texttt{yes} / $323$ \texttt{no}).
 
 \begin{table}[htbp]
@@ -333,7 +333,7 @@ Prior to modeling, we ran an exploratory data analysis (EDA) over the $10{,}600$
   \end{tabularx}
 \end{table}
 
-\subsection{Direct Comparison: Decoupled Single-Stream vs. Dual-Stream Antiphony}
+\subsubsection{Direct Comparison: Decoupled Single-Stream vs. Dual-Stream Antiphony}
 \Cref{tab:v13-vs-v14} compares the best encoder of the Decoupled Single-Stream Baseline with the best encoder of Dual-Stream Antiphony on both datasets.
 
 \begin{table}[htbp]
@@ -353,10 +353,10 @@ Prior to modeling, we ran an exploratory data analysis (EDA) over the $10{,}600$
 \end{table}
 Across both datasets, Antiphony's best encoder consistently outperforms the Decoupled Single-Stream baseline's best encoder by a positive Macro-F1 margin, which supports the effectiveness of role-pure cross-attention.
 
-\section{Strategy and Category Multi-Task Benchmarking}
+\subsection{Strategy and Category Multi-Task Benchmarking}
 \label{sec:strategy-results}
 
-\subsection{The Evolutionary Arc Across Five Modeling Stages}
+\subsubsection{The Evolutionary Arc Across Five Modeling Stages}
 \Cref{tab:strategy-arc} traces the progression of strategy and category modeling across the five major notebook iterations.
 
 \begin{table}[htbp]
@@ -381,7 +381,7 @@ Across both datasets, Antiphony's best encoder consistently outperforms the Deco
   \footnotesize{\newline *Note: Stage 1 Macro-F1 rises to $0.4760$ when restricted to the 29 strategies with $\ge 10$ test instances. All table rows reflect the \textbf{macro-optimal} operating point.}
 \end{table}
 
-\subsection{Operating Points and Micro-Optimal Decoding Analyses}
+\subsubsection{Operating Points and Micro-Optimal Decoding Analyses}
 The Power-Mean Blend edges the Bagged Candidate Ensemble by $0.0004$ macro-F1 and $0.0031$ micro-F1 at the macro-optimal point, but the comparison changes when each model is evaluated at its \textbf{micro-optimal operating point} (\Cref{tab:operating-points}).
 
 \begin{table}[htbp]
@@ -408,10 +408,10 @@ At its micro-optimal point, the Bagged 19-Member Pool achieves \textbf{$0.7062$ 
 \begin{enumerate}
   \item \textbf{Statistical Equivalence:} Cluster-bootstrap 95\% confidence intervals for macro-F1 ([0.533, 0.589] for the Bagged Pool; [0.534, 0.581] for the Power-Mean Blend) overlap almost completely, so the two ensemble formulations are statistically tied.
   \item \textbf{Selection Inversion Noise:} In the Bagged Pool, the micro-selected decode scores higher on macro-F1 ($0.5642$) than its own macro-selected decode ($0.5593$). This inversion indicates validation-to-test selection variance rather than true structural superiority.
-  \item \textbf{Ceiling Proximity:} Against the human cross-annotator agreement ceiling ($0.79$), the Power-Mean Blend's $0.6949$ captures $88.0\%$ of possible agreement, while the Bagged Pool's $0.7062$ reaches $89.4\%$.
+  \item \textbf{Ceiling Proximity:} Against the cross-segment agreement ceiling of the LLM annotation ($0.79$), the Power-Mean Blend's $0.6949$ captures $88.0\%$ of possible agreement, while the Bagged Pool's $0.7062$ reaches $89.4\%$.
 \end{enumerate}
 
-\subsection{Evaluated Decision Combiners: Stacker vs. Blend}
+\subsubsection{Evaluated Decision Combiners: Stacker vs. Blend}
 \Cref{tab:combiners} contrasts the evaluated decision layers. The tuned XGBoost stacker ($0.5508$ macro-F1) is a strong, viable architecture but falls short of the calibrated power-mean blend ($0.5716$).
 
 \begin{table}[htbp]
@@ -436,12 +436,12 @@ At its micro-optimal point, the Bagged 19-Member Pool achieves \textbf{$0.7062$ 
   \end{tabularx}
 \end{table}
 
-\section{Cross-Domain Transfer and Adversarial Ablation}
+\subsection{Cross-Domain Transfer and Adversarial Ablation}
 \label{sec:transfer-ablation}
 
 To determine whether Antiphony models conversational trajectory or only exploits superficial lexical shortcuts, we evaluated models across the canonical ($N=500$) and adversarially augmented ($N=700$) e-commerce negotiation benchmarks.
 
-\subsection{Monolithic Input Ablation Study}
+\subsubsection{Monolithic Input Ablation Study}
 We applied four input ablations to a monolithic RoBERTa-base sequence classifier:
 \begin{enumerate}
   \item $\text{Ablation}_{\text{LTR}}$ (Last-Turn-Removed): excises the final Buyer turn.
@@ -470,7 +470,7 @@ We applied four input ablations to a monolithic RoBERTa-base sequence classifier
 
 \textbf{Arm B Reversal Subset:} On the 200 reversal dialogues alone (test $n=30$), monolithic ablation yields: LTR $1.0000$ accuracy / $1.0000$ Macro-F1; LTR+M $0.9667$ / $0.9666$; FHO $0.8667$ / $0.8661$; and PRO $0.9583$ / $0.9577$. In all reversal evaluations, the stance flip error rate was \textbf{0.0\%} ($0/20$), disproving the hypothesis that models misclassify toward the initial stance.
 
-\subsection{Treatment Evaluation: Antiphony on Augmented Dialogues}
+\subsubsection{Treatment Evaluation: Antiphony on Augmented Dialogues}
 \Cref{tab:transfer-benchmark} benchmarks Antiphony against the closing-turn control on the augmented corpus ($N=700$, test $n=105$).
 
 \begin{table}[htbp]
@@ -493,7 +493,7 @@ We applied four input ablations to a monolithic RoBERTa-base sequence classifier
   \end{tabularx}
 \end{table}
 
-\subsection{Widening of the Sufficiency Gap}
+\subsubsection{Widening of the Sufficiency Gap}
 Comparing canonical and augmented evaluations establishes the definitive proof of trajectory modeling (\Cref{tab:sufficiency-gap}).
 
 \begin{table}[htbp]
@@ -588,7 +588,7 @@ When dialogues follow clean monotonic paths ($N=500$), the closing turn is suffi
   \label{fig:label-dist}
 \end{figure}
 
-\section{Skew Stress Analysis}
+\subsection{Skew Stress Analysis}
 \label{sec:skew-stress}
 
 To test robustness against operational class imbalance, we performed a skew stress analysis on Antiphony (\texttt{skew\_stress\_generic-v14-antiphony.csv}). We lowered the affirmative training ratio from $47.71\%$ ($n_{\text{train}}=350$) down to $9.85\%$ ($n_{\text{train}}=203$) by pruning positive training examples.
@@ -602,10 +602,10 @@ To test robustness against operational class imbalance, we performed a skew stre
 
 As shown in \Cref{fig:skew-stress}, both the ``protected'' arm (calibrating decision thresholds between $0.10$ and $0.30$) and the ``unprotected'' arm (fixed $0.50$ threshold) maintained Macro-F1 between \textbf{$0.9333$} and \textbf{$0.9733$} across sample sizes of 350, 261, 215, and 203. The Class-Balanced Focal loss and trajectory representations prevent majority-class collapse even under severe 9:1 negative skew.
 
-\section{Forensic Post-Mortems}
+\subsection{Forensic Post-Mortems}
 \label{sec:forensics}
 
-\subsection{Tokenizer Truncation Directionality Forensic}
+\subsubsection{Tokenizer Truncation Directionality Forensic}
 In our initial ablation benchmarks, default right-truncation (\texttt{truncation\_side='right'}) produced an apparent collapse in Macro-F1 to $0.8133$, suggesting a large necessity gap of $0.1600$. 
 
 \begin{figure}[htbp]
@@ -621,40 +621,77 @@ Auditing token lengths revealed that $30.4\%$ ($152$ of $500$) of dialogues exce
 Under default right-truncation (\texttt{truncation\_side='right'}), $30.4\%$ of dialogues exceed 512 tokens and lose their terminal decision turns, which creates an artificial necessity gap of $0.1600$. Switching the tokenizer to left-truncation retains proximal closing exchanges, recovering Macro-F1 from $0.8133$ to \textbf{$0.9331$} ($+0.1198$) and shrinking the true necessity gap to $0.0402$.
 \end{keypoint}
 
-\subsection{Merchant Accommodation Leakage}
+\subsubsection{Merchant Accommodation Leakage}
 Why did the Pre-Reversal-Only ($\text{Ablation}_{\text{PRO}}$) monolithic model achieve $0.9499$ Macro-F1 without seeing the buyer's stance change? Inspection shows that negotiation is a collaborative dialogue. In positive reversals, the merchant offers tangible accommodations (warranties, free cases, discounts) \textit{before} the buyer accepts. In negative reversals, the merchant introduces friction (non-refundable deposits, delivery delays) \textit{before} the buyer cancels. Monolithic models achieve near-perfect classification simply by detecting merchant accommodation patterns.
 
-\section{Performance Evaluation Against Requirements}
+\section{Performance Evaluation}
 \label{sec:compliance}
 
-\Cref{tab:requirements-compliance} checks the completed system against the specifications set out in Chapter 3.
+\Cref{tab:requirements-compliance} checks the completed system against the requirements of \Cref{sec:requirements}. Chapter~3 gave a numeric threshold only for FR1 and FR5. For the other requirements we state the acceptance criterion and the verification method here. These criteria were written after the results were known, so they show how we judged each requirement, not a target fixed in advance; the table marks them ``post hoc''. A requirement counts as met only if its criterion holds on the held-out test split.
 
 \begin{table}[htbp]
   \centering
-  \small
-  \caption{Verification matrix evaluating system compliance against requirements}
+  \footnotesize
+  \caption{Requirement verification: criterion, method, evidence and status}
   \label{tab:requirements-compliance}
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.12\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\centering\arraybackslash}p{0.12\textwidth} >{\raggedright\arraybackslash}X}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.06\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{0.09\textwidth}}
     \toprule
-    \textbf{Code} & \textbf{Requirement Description} & \textbf{Status} & \textbf{Empirical Evidence / Technical Justification} \\
+    \textbf{Code} & \textbf{Acceptance criterion} & \textbf{Method} & \textbf{Evidence} & \textbf{Status} \\
     \midrule
-    FR1 & Binary commitment classification ($>0.84$) & \textbf{MET} & Antiphony achieves $0.8623$ (second pass) and $0.8446$ (strict third pass). \\
+    FR1 & Test Macro-F1 $>0.84$ on pass-3 labels (Ch.~3) & Test split, $n=153$ & RoBERTa $0.8446$ passes. DeBERTa ($0.8217$) and TOD-BERT ($0.8378$) do not (\Cref{tab:results-part3}). & \textbf{MET} (1 of 3 backbones) \\
     \rowcolor{lightbg}
-    FR2 & Multi-label strategy attribution ($|\mathbf{y}_t| \le 6$) & \textbf{MET} & 11-category / 41-strategy multi-task network with density capping ($1.68$ mean). \\
-    FR3 & Causal inference without future turns/rater ID & \textbf{MET} & Rater tags and dialogue smoothing discarded on principle. \\
+    FR2 & Predict categories and strategies with $|\mathbf{y}_t| \le 6$; category micro-F1 above the best single-encoder run ($0.6696$) (post hoc) & Test split, 1,504 turns & Blend $0.6949$ micro / $0.5597$ macro (\Cref{tab:strategy-arc}). Scores measure agreement with LLM labels. & \textbf{MET} \\
+    FR3 & No future turns, no smoothing, no annotator identity in the model input (post hoc) & Code inspection & v17 builds the input from the turn and its preceding context only and sets \texttt{use\_annotator\_feature=False}; no step pools predictions across a dialogue. The served Havn tagger uses no context at all. & \textbf{MET} \\
     \rowcolor{lightbg}
-    FR4 & Cross-domain negotiation transfer & \textbf{MET} & Tested on $N=500$ and $N=700$ e-commerce corpora ($0.9619$ Macro-F1). \\
-    FR5 & Trajectory tracking on stance reversals & \textbf{MET} & Antiphony widens sufficiency gap from $+0.0001$ to $+0.0384$. \\
+    FR4 & Test Macro-F1 above the majority baseline and the last-turn control on the commerce benchmark (post hoc) & Test split, $n=105$ & $0.9619$ vs.\ $0.3438$ and $0.9235$ (\Cref{tab:transfer-benchmark}). Data is synthetic. & \textbf{MET} (synthetic data only) \\
+    FR5 & $\Delta_{\text{suff}} > 0$ on reversal data (Ch.~3) & Test split, $n=105$ & $+0.0384$ (\Cref{tab:sufficiency-gap}); one seed, no significance test. & \textbf{MET} \\
     \rowcolor{lightbg}
-    FR6 & Calibrated multi-threshold decisions & \textbf{MET} & Calibrated power-mean blend ($q=+2.0$) and validation threshold tuning. \\
+    FR6 & Calibrated probabilities and tunable thresholds (post hoc) & Validation grid search & Thresholds tuned on validation for every model; strategy members Platt-calibrated. Calibration of the intention probabilities (e.g.\ expected calibration error) was not measured. & \textbf{PARTLY MET} \\
     \midrule
-    NFR1 & Deterministic reproducibility & \textbf{MET} & Global Seed $= 42$; immutable serialized checkpoints. \\
+    NFR1 & Fixed seeds in every script & Code inspection & Seed $42$ everywhere. No run was repeated to confirm the same numbers come back. & \textbf{PARTLY MET} \\
     \rowcolor{lightbg}
-    NFR2 & Single 16\,GB T4 GPU efficiency & \textbf{MET} & Gradient checkpointing and micro-batching prevent OOM faults. \\
-    NFR3 & Grounded against human noise ceiling & \textbf{MET} & Performance evaluated against empirical $0.79$ micro-F1 ceiling ($89\%$ captured). \\
+    NFR2 & Train every model on one 16\,GB T4 & Run logs & All runs completed after the memory guards of \Cref{sec:detailed-design}. & \textbf{MET} \\
+    NFR3 & Report strategy scores against a measured ceiling & Near-duplicate analysis & $0.6949 / 0.79 = 88\%$ of the cross-segment ceiling, a ceiling set by LLM run consistency, not human agreement. & \textbf{MET} \\
     \rowcolor{lightbg}
-    NFR4 & Privacy preservation via synthetic data & \textbf{MET} & 700 audited synthetic dialogues eliminate PII risks. \\
-    NFR5 & Transparent negative result reporting & \textbf{MET} & Documented the early training collapse (checkpoint-metric bug), XGBoost stacker loss, and truncation side. \\
+    NFR4 & No real personal data & Data inventory & Met for the research data. Havn stores real registrations and messages (\Cref{sec:standards}). & \textbf{MET} (research) / \textbf{NOT MET} (Havn) \\
+    NFR5 & Report failures and negative results & Report review & Training collapse, XGBoost stacker loss, truncation artefact, O3 shortfall (\Cref{tab:objective-verification}). & \textbf{MET} \\
+    \midrule
+    H1 & Persuadee never receives AI fields & Automated tests & Role-isolation tests walk every key of every persuadee response; all 92 backend tests pass. & \textbf{MET} \\
+    \rowcolor{lightbg}
+    H2 & Persuader sees a new score after each persuadee message & Manual browser test on the deployed apps & Score and timeline update within seconds when warm. & \textbf{MET} \\
+    H3 & Accepted by intended users or the industry partner & User or partner acceptance test & Not conducted (\Cref{sec:acceptance}). & \textbf{NOT DONE} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Acceptance Testing of the Havn Applications}
+\label{sec:acceptance}
+No fundraiser, merchant, donor, buyer or Pathao representative used the Havn apps in a structured test. All testing was done by the developer and the team: unit tests, the browser pass of \Cref{sec:havn-impl}, and the demonstration at the departmental showcase on 26 September 2026. We recorded no tasks, completion rates or feedback at the showcase. We therefore cannot claim that the persuader workspace helps anyone triage conversations faster. A minimum acceptance test would give five to ten small-business sellers a set of recorded chats, ask them to rank the leads with and without the intent panel, and measure ranking agreement with actual outcomes and the time taken. \pending{team to add any showcase or supervisor feedback that was written down}.
+
+\subsection{ISO/IEC 25010 Quality Assessment}
+\Cref{tab:iso25010} reports the evidence we have for each ISO/IEC 25010 \cite{iso25010} product quality characteristic. Where we have no evidence, the table says so.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{ISO/IEC 25010 quality characteristics: evidence for the models and Havn}
+  \label{tab:iso25010}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth} X >{\centering\arraybackslash}p{0.13\textwidth}}
+    \toprule
+    \textbf{Characteristic} & \textbf{Evidence} & \textbf{Assessed?} \\
+    \midrule
+    Functional suitability & FR1--FR6 in \Cref{tab:requirements-compliance}; held-out test scores for every model. & Yes \\
+    \rowcolor{lightbg}
+    Performance efficiency & Training fits one T4; inference 45\,ms (GPU) and 380\,ms (CPU) per dialogue; Havn warm calls 0.4--0.6\,s server-side, 35--65\,s cold start. No load test. & Partly \\
+    Compatibility & Same backend serves two frontends; runs on SQLite and Postgres without code changes. & Partly \\
+    \rowcolor{lightbg}
+    Usability (incl.\ accessibility) & Responsive layouts from 390 to 1440\,px; ARIA labelling; automated WCAG check finds contrast failures on every page and a chat thread unreachable by keyboard (\Cref{tab:axe}). No usability study. & Partly \\
+    Reliability & Background scoring with crash recovery, tested; keyword fallback when a checkpoint is missing; one preemption observed in operation. No uptime measurement. & Partly \\
+    \rowcolor{lightbg}
+    Security & Role isolation tested; OWASP mapping in \Cref{sec:standards}. No rate limiting, no penetration test. & Partly \\
+    Maintainability & Versioned notebooks; Havn split into routes, scoring and domains with 301 automated tests in total. No CI. & Partly \\
+    \rowcolor{lightbg}
+    Portability & Backend runs locally (SQLite) and on Modal (Postgres) from the same code; frontends are static builds. & Yes \\
     \bottomrule
   \end{tabularx}
 \end{table}
