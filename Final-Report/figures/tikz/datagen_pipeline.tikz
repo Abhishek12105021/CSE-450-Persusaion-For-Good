@@ -31,7 +31,7 @@
 % both regime boxes share a fixed height; take the lower edge to be safe
 \path let \p1=(rA.south), \p2=(rB.south) in coordinate (regBot) at (0,{min(\y1,\y2)});
 \node[xat, wide, text width=5.0cm, anchor=north] (eng) at ($(c1 |- regBot)+(0,-0.6)$)
-  {\textbf{Generation engine}\\[1pt]\scriptsize several LLMs, including Qwen-2.5; one turn per call, JSON with \texttt{text} and \texttt{intent}\\[1pt] dialogue-state register: goals already met, no repeated questions, product specs in every prompt};
+  {\textbf{Generation engine}\\[1pt]\scriptsize Qwen2.5-72B (4-bit, Kaggle H100); one turn per call, JSON with \texttt{text} and \texttt{intent}\\[1pt] dialogue-state register: goals already met, no repeated questions, product specs in every prompt};
 \draw[flow] (rA.south |- regBot) -- (rA.south |- eng.north);
 \draw[flow] (rB.south |- regBot) -- (rB.south |- eng.north);
 

@@ -5,7 +5,7 @@
 \section{Functional Design and Sub-problem Partitioning}
 \label{sec:architecture}
 
-The system is a modular, multi-tier pipeline for asymmetric multi-turn dialogue. Its functional architecture divides the problem into five subsystems:
+The system is a modular, multi-tier pipeline for asymmetric multi-turn dialogue. Its functional architecture divides the problem into six subsystems:
 \begin{enumerate}
   \item \textbf{Data Curation and Ground-Truth Engineering:} Ingests multi-turn conversational corpora (P4G and synthetic e-commerce negotiations), applies fixed semantic labeling protocols across human and automated passes, and builds verified, leakage-free evaluation splits.
   \item \textbf{Representation and Utterance Encoding Subsystem:} Processes raw turn tokens using pre-trained contextual language models (RoBERTa, DeBERTa-v3, TOD-BERT) through batched tensor operations, producing dense contextual utterance representations within hardware memory limits.
@@ -69,7 +69,7 @@ The standards in \Cref{sec:standards} and the health, safety and environment (HS
     OWASP Top 10:2025 (A01 access control, A04 cryptographic failures, A07 authentication failures) & Havn checks the caller's role on every route and returns \texttt{403} to a persuadee who requests AI fields. Passwords are hashed with \texttt{scrypt}; only a SHA-256 digest of each session token is stored; login does the same work for unknown usernames, so response time does not reveal which accounts exist. \\
     IEEE~7000 and ACM Code 1.2 (avoid harm), dual-use risk & The system classifies and never generates persuasive text. The Havn AI panel observes and never writes or sends a message (\Cref{sec:ui}). \\
     \rowcolor{lightbg}
-    NIST AI RMF \textit{Measure} & Strategy scores are reported against a measured agreement ceiling, and intention scores against a last-turn control, so that a high number cannot hide a shortcut (\Cref{sec:transfer-ablation}). \\
+    NIST AI RMF \textit{Measure} & Strategy scores are reported against an estimated consistency ceiling, and intention scores against a last-turn control, so that a high number cannot hide a shortcut (\Cref{sec:transfer-ablation}). \\
     ISO/IEC 25010 performance efficiency, environment (\Cref{sec:sustainability}) & All training fits one 16\,GB T4 GPU. Havn serves on CPU in a scale-to-zero container, so it draws no compute while nobody uses it. \\
     \rowcolor{lightbg}
     ISO/IEC 25010 reliability & Havn scores messages in a background queue, so a slow model never blocks a chat reply; unscored messages are picked up again after a crash; with no checkpoint the service falls back to a keyword scorer and keeps running. \\
@@ -117,21 +117,21 @@ To prevent subjective drift and keep segments consistent, annotators followed a 
   \item \textbf{Realistic Label Density Cap:} Complex turns can carry several labels, but people rarely use more than three distinct rhetorical tactics at once. The pipeline enforces a typical density of 1 to 3 labels, permits an explicit empty set ($\mathbf{y}_t = \emptyset$) for purely conversational or logistical acknowledgments, and enforces a hard ceiling of $|\mathbf{y}_t| \le 6$.
 \end{enumerate}
 
-An LLM produced every strategy label. Four members each drove Claude~5 Sonnet as an interactive agent (not through a scripted API loop) over their own segment of the corpus: Shams Hossain Simanto (turns 1--2,000), Monjur Hossain Khan (turns 2,001--4,000 and 6,001--7,000), Nawriz Ahmed Turjo (turns 4,001--6,000) and Abhishek Roy (turns 7,001--10,600). Each fed the agent 200-turn unshuffled batches with the master prompt and few-shot calibration examples (\texttt{Strategy/Annotation/prompt.md}). Human checking took two forms: each member read the labels of their run's first batch and approved the run before the agent continued, and once the runs were complete the members validated their own segments and cross-checked one another's. No human relabelled the corpus from scratch. The labels are therefore LLM annotations checked by the team, not human-authored gold labels, and every strategy score in this report measures agreement with that LLM. An automated annotation validation script verified taxonomy compliance, recomputed parent categories from strategies, enforced the label count ceiling, and compiled the verified dataset into \texttt{multilabel\_merged.jsonl} ($10{,}600 \times 56$ wide format with 41 strategy and 11 category flags).
+An LLM produced every strategy label. Four members each drove Claude~5 Sonnet as an interactive agent (not through a scripted API loop) over their own segment of the corpus: Shams Hossain Simanto (turns 1--2,000), Monjur Hossain Khan (turns 2,001--4,000 and 6,001--7,000), Nawriz Ahmed Turjo (turns 4,001--6,000) and Abhishek Roy (turns 7,001--10,600). Each fed the agent 200-turn unshuffled batches with the master prompt and few-shot calibration examples (\texttt{Strategy/Annotation/prompt.md}). Human checking took two forms: each member read the labels of their run's first batch and approved the run before the agent continued, and once the runs were complete the members validated their own segments and cross-checked one another's. No human relabelled the corpus from scratch. The labels are therefore LLM annotations checked by the team, not human-authored gold labels, and every strategy score in this report measures agreement with that LLM. An automated annotation validation script verified taxonomy compliance, recomputed parent categories from strategies, enforced the label count ceiling, and compiled the verified dataset into \texttt{multilabel\_merged.jsonl} (10,600 records, one per turn, with strategy and category lists) and a wide binary matrix, \texttt{multilabel\_merged\_wide.csv} ($10{,}600 \times 55$: 3 ID columns, 41 strategy flags and 11 category flags).
 
 \begin{terminalbox}[Execution Trace: Strategy Annotation Schema Validation]
-[+] Ingesting annotated chunks from \texttt{data/raw\_batches/} (10,600 Persuader turns) \\ \relax
+[+] Ingesting annotated segment files (10,600 Persuader turns) \\ \relax
 [+] Running 4-tier decision constraint harness: \\ \relax
 \hspace*{1.5em}- Verifying max strategy density cap: $\max(|\mathbf{y}_t|) \le 6$ \dots\ \textbf{PASS} (mean = 1.68) \\ \relax
 \hspace*{1.5em}- Validating deterministic category mapping $\mathcal{M}: \mathcal{S}_{41} \to \mathcal{C}_{11}$ \dots\ \textbf{PASS} (100\% consistent) \\ \relax
 \hspace*{1.5em}- Enforcing closed-world vocabulary constraints \dots\ \textbf{PASS} (0 unknown tokens) \\ \relax
 \hspace*{1.5em}- Checking speaker alternation invariants \dots\ \textbf{PASS} ($\tau_{\mathcal{P}} = 2t - 1$) \\ \relax
-[*] Merging verified batches into \texttt{multilabel\_merged.jsonl} ($10{,}600 \times 56$ matrix) \\ \relax
+[*] Merging verified batches into \texttt{multilabel\_merged.jsonl} (10,600 records) \\ \relax
 [+] DATASET AUDIT COMPLETE: 10,600 records serialized, 0 schema violations.
 \end{terminalbox}
 
 \subsubsection{Empirical Corpus Statistics and Rater Effects}
-The resulting strategy corpus contains $10{,}600$ Persuader turns across $1{,}017$ dialogues (mean $10.42$ Persuader turns per dialogue, range 4 to 15). Turns carry an average of $1.679$ labels per turn ($\text{sd} = 1.061$, median $1.0$). Exactly $707$ turns ($6.7\%$) carry no strategy label (the empty set $\emptyset$), $4{,}707$ turns ($44.4\%$) carry exactly 1 label, and $5{,}182$ turns ($48.9\%$) are multi-label ($\ge 2$ strategies), with 78 turns reaching the maximum cap of 6 labels.
+The resulting strategy corpus contains $10{,}600$ Persuader turns across $1{,}017$ dialogues (mean $10.42$ Persuader turns per dialogue, range 4 to 15). Turns carry an average of $1.679$ labels per turn ($\text{sd} = 1.061$, median $1.0$). Exactly $707$ turns ($6.7\%$) carry no strategy label (the empty set $\emptyset$), $4{,}707$ turns ($44.4\%$) carry exactly 1 label, and $5{,}186$ turns ($48.9\%$) are multi-label ($\ge 2$ strategies), with 78 turns reaching the maximum cap of 6 labels.
 
 \Cref{tab:category-prevalence} reports the empirical prevalence of all 11 communicative categories, recomputed from the verified \texttt{multilabel\_merged.jsonl}.
 
@@ -166,13 +166,13 @@ The resulting strategy corpus contains $10{,}600$ Persuader turns across $1{,}01
 
 \textbf{Annotation-Segment Granularity Effects:} The agent annotated the corpus in four separate runs (segments), one per member, each with its own first-batch sign-off. In this section, ``annotator'' means one of these LLM annotation runs, not the person who drove it. Segment 1 (turns 1--2,000; Track A; Shams), Segment 2 (turns 2,001--4,000 and 6,001--7,000; Track B; Monjur), Segment 3 (turns 4,001--6,000; Calibration Track; Nawriz), and Segment 4 (turns 7,001--10,600; Track C; Abhishek). In the released data files the Segment 3 rows carry the annotator tag \texttt{unassigned}, because the run's output was saved without a name. Annotation granularity varies significantly between tracks: Track A averaged $2.384$ labels per turn ($9.0\%$ empty sets, $66.8\%$ multi-label), whereas Track C averaged $1.240$ labels per turn ($13.2\%$ empty sets, $30.8\%$ multi-label). We attribute this variance to differences between annotation runs in how finely the agent split a turn into strategies, not to a linguistic shift in the conversations.
 
-\subsubsection{Derivation of the Cross-Segment Agreement Ceiling}
-Each turn was annotated once, so Cohen's kappa cannot be computed. We instead derive an empirical ceiling from near-duplicate turns (cosine similarity $\ge 0.95$) that fall in the same or in different annotation segments:
+\subsubsection{Estimate of the Cross-Segment Consistency Ceiling}
+Each turn was annotated once, so Cohen's kappa cannot be computed. We instead estimate a ceiling from near-duplicate turns (cosine similarity $\ge 0.95$) that fall in the same or in different annotation segments:
 \begin{itemize}
   \item Near-identical turns labelled within the \textit{same} segment agree at F1 $0.871$.
   \item Near-identical turns labelled in \textit{different} segments agree at F1 $0.657$.
 \end{itemize}
-A deployed model never sees which segment labelled a turn, so it has to generalize across segments. Combining the two figures under the observed segment mix gives a practical ceiling of \textbf{$\approx 0.79$ micro-F1}. We read strategy scores against this ceiling: a score of $0.70$ reaches about $89\%$ of it. The ceiling measures the consistency of the LLM annotation runs. It says nothing about how often a human expert would agree with those labels, which we did not measure.
+A deployed model never sees which segment labelled a turn, so it has to generalize across segments, and we use the cross-segment figure. Pairwise agreement is not itself the ceiling: if each run keeps each consensus label independently with probability $q$ (so that two runs agree at F1 $= q$), a model that predicts the consensus would score $2q/(1+q)$ against any one run. With the cross-segment $q = 0.657$ this gives an estimated ceiling of \textbf{$\approx 0.79$ micro-F1} ($0.793$); the same-segment figure would give $0.93$. This is a model-based estimate that rests on that noise assumption and on near-duplicate rather than identical turns, not a hard bound. We read strategy scores against it: a score of $0.70$ reaches about $89\%$ of it. The ceiling measures the consistency of the LLM annotation runs. It says nothing about how often a human expert would agree with those labels, which we did not measure.
 
 \subsection{Conversational Intention Ground Truth Generation}
 \label{sec:intention-annotation}
@@ -180,7 +180,7 @@ A deployed model never sees which segment labelled a turn, so it has to generali
 \subsubsection{The Ground-Truth Divergence Problem}
 The original P4G benchmark \cite{wang2019persuasion} recorded numeric donation values reported by Mechanical Turk workers. A systematic manual audit, however, found severe discrepancies between these tabular records and the conversation text:
 \begin{itemize}
-  \item In Dialogue \#124, the Persuadee explicitly confirms: ``We have you down for a \$10 donation. Is that correct?'' / ``Yes that is'', yet the recorded donation amount is \$0.
+  \item In Dialogue \#124, the Persuader asks ``We have you down for a \$10 donation. Is that correct?'' and the Persuadee explicitly confirms ``Yes that is'', yet the recorded donation amount is \$0.
   \item In Dialogue \#842, the Persuadee states: ``I will absolutely look to donating something later'', while both numeric donation fields show \$0.
 \end{itemize}
 Classifiers trained on the unverified tabular values learn spurious logging noise instead of the commitments actually made in the conversation.
@@ -195,7 +195,7 @@ Classifiers trained on the unverified tabular values learn spurious logging nois
 \subsubsection{The Three-Pass Annotation Lineage}
 To obtain a reliable ground truth, we ran three successive annotation passes:
 \begin{enumerate}
-  \item \textbf{First Pass (Dual-Field Manual Annotation):} A pilot of 200 dialogues was split five ways (50 per annotator) with an annotator-tracking column to verify calibration and prevent rater drift. Following calibration, the five team members independently annotated $\approx 200$ dialogues each, reading full transcripts and assigning \texttt{binary\_label} (\texttt{yes}/\texttt{no}) and a \texttt{modifier} (\texttt{none}, \texttt{deferred}, \texttt{conditional}). The pooled 1,017-dialogue distribution yielded: $738$ \texttt{yes} ($72.6\%$) and $279$ \texttt{no} ($27.4\%$). Among affirmative commitments, $657$ were \texttt{none}, $68$ were \texttt{deferred}, and only $13$ were \texttt{conditional} (9 in training, 3 in test).
+  \item \textbf{First Pass (Dual-Field Manual Annotation):} A pilot of 250 dialogues was split five ways (50 per annotator) with an annotator-tracking column to verify calibration and prevent rater drift. Following calibration, the five team members independently annotated $\approx 200$ dialogues each, reading full transcripts and assigning \texttt{binary\_label} (\texttt{yes}/\texttt{no}) and a \texttt{modifier} (\texttt{none}, \texttt{deferred}, \texttt{conditional}). The pooled 1,017-dialogue distribution yielded: $738$ \texttt{yes} ($72.6\%$) and $279$ \texttt{no} ($27.4\%$). Among affirmative commitments, $657$ were \texttt{none}, $68$ were \texttt{deferred}, and only $13$ were \texttt{conditional} (9 in training, 3 in test).
   \item \textbf{Second Pass (Modifier Deprecation):} Modeling experiments (Chapter 5) showed that the modifier head severely degraded binary performance and suffered from severe data sparsity on the 13-example \texttt{conditional} class. Following a directive from the project supervisor, \SupervisorName, the modifier target was dropped while leaving binary labels unchanged ($738$ \texttt{yes} / $279$ \texttt{no}).
   \item \textbf{Third Pass (Strict Unconditional Commitment):} To obtain an unambiguous and operationally stable target, we tightened the definition of \texttt{yes}: any hesitation, conditional clause (``if'', ``maybe''), or temporal deferral (``later'') was reclassified as \texttt{no}. This was executed in two steps:
     \begin{itemize}
@@ -223,7 +223,7 @@ Evaluating cross-domain generalization from charitable persuasion to commercial 
 
 \subsubsection{The Three-Phase Generation Framework}
 \begin{enumerate}
-  \item \textbf{Phase 1: Persona-Conditioned Prompt-Driven Synthesis:} Dialogues are drafted by open-weight Qwen2.5 instruction models \cite{qwen2025qwen25} (7B, 32B and 72B Instruct, 4-bit quantized, run on Kaggle GPUs; \texttt{Generic/Dataset/Qwen-datagen.ipynb}) under two regimes:
+  \item \textbf{Phase 1: Persona-Conditioned Prompt-Driven Synthesis:} Dialogues are drafted by the open-weight Qwen2.5-72B-Instruct model \cite{qwen2025qwen25} (4-bit quantized with Unsloth, run on a free Kaggle H100 GPU, about 45\,GB of GPU memory; \texttt{Generic/Dataset/Qwen-datagen.ipynb}) under two regimes:
     \begin{itemize}
       \item \textit{Regime A (Canonical Stream, $N=500$):} Models standard consumer transactions across eight behavioral buyer archetypes (The Skeptic, The LowBaller, The Urgent Buyer, The Ghoster, The Comparator, The DeliveryObsessed, The TrustSeeker, The BulkBuyer), three professional merchant personas (courteous page admin, small shopkeeper, formal retail representative), and four consumer product categories (electronics/phones, traditional apparel, home appliances, organic specialty goods). A Dialogue State Tracking (DST) register prevents repetitive loops.
       \item \textit{Regime B (Adversarial Reversal Stream, $N=200$):} Generates non-monotonic trajectory shifts: 65 positive reversals (\texttt{resistance\_to\_agreement}, where deep skepticism resolves after a verified warranty), 65 negative reversals (\texttt{commit\_to\_rejection}, where early commitment collapses over delivery fees), and 70 hard monotonic controls designed with identical lengths and friction to prevent models from learning length-based shortcuts.
@@ -276,11 +276,11 @@ The diagnostic harness therefore enforces a \textbf{left-truncation invariant} (
 which discards only early introductory pleasantries and keeps the turns at the decision boundary. With this invariant, baseline performance recovered to $0.9331$, which shows that the true necessity gap on canonical dialogues is modest ($+0.0402$).
 
 \paragraph{Parametric Skew-Stress Formulation}
-To test how the models hold up under severe real-world class imbalance without retraining the shared encoder, the harness implements a parametric class-pruning generator. Given a balanced training distribution ($47.7\%$ affirmative, $n=350$), affirmative dialogues are subsampled according to target ratio $\alpha \in [0.10, 0.50]$:
+To test how the model holds up under severe class imbalance, the harness retrains Antiphony (RoBERTa-base, 12 epochs, full fine-tuning including the encoder) on training sets whose affirmative share is reduced by a parametric class-pruning generator. Given a balanced training distribution ($47.7\%$ affirmative, $n=350$), all negative dialogues are kept and affirmative dialogues are subsampled according to target ratio $\alpha \in \{0.48, 0.30, 0.15, 0.10\}$:
 \begin{equation}
-  n_{\text{pos}} = \left\lfloor \frac{\alpha}{1 - \alpha} \cdot n_{\text{neg}} \right\rfloor
+  n_{\text{pos}} = \operatorname{round}\!\left( \frac{\alpha}{1 - \alpha} \cdot n_{\text{neg}} \right)
 \end{equation}
-which lowers the affirmative training ratio to $9.85\%$ ($n=203$). This measures how well directional cross-attention and recurrent trajectory tracking keep their calibration, compared with flat sequence models, as the class distribution collapses.
+which lowers the affirmative training ratio to $9.85\%$ ($n=203$) at the most extreme setting. At each ratio two arms are trained, eight trainings in total: a \emph{protected} arm (class-balanced focal loss, supervised contrastive loss and a decision threshold tuned on validation) and an \emph{unprotected} arm (plain cross-entropy, no contrastive loss, fixed threshold $0.5$). Both arms use the same Antiphony architecture, so the test measures the imbalance-handling package, not the architecture.
 
 \subsection{Strategy and Category Modeling Architecture}
 \label{sec:strategy-modeling}
@@ -308,7 +308,7 @@ where $p_{m,c} = \max(p_c - m, 0)$ incorporates hard probability margin shifting
 \subsubsection{The 19-Member Heterogeneous Model Pool}
 To maximize ensemble diversity, we build a 19-member candidate pool:
 \begin{itemize}
-  \item \textbf{7 Fine-Tuned Transformer Encoders:} RoBERTa-base (4 variations with mixed random seeds, context widths, and loss weighting), RoBERTa-large (2 models, with and without dialogue context), and ELECTRA-base (1 model).
+  \item \textbf{7 Fine-Tuned Transformer Encoders:} RoBERTa-base (4 variations with mixed random seeds, context widths, and loss weighting), RoBERTa-large (2 models without dialogue context, differing in loss weighting), and ELECTRA-base (1 model).
   \item \textbf{8 Few-Shot Vector Companions:} Nearest-centroid cosine distance classifiers over mean-pooled encoder representations (one per transformer, plus one over TF-IDF space).
   \item \textbf{2 Classical TF-IDF Baselines:} Character- and word-level n-gram TF-IDF models paired with Logistic Regression and XGBoost.
   \item \textbf{2 Zero-Shot Semantic Similarity Models:} Lexical cue matchers mapping turn embeddings to category anchor definitions.
@@ -317,7 +317,7 @@ To maximize ensemble diversity, we build a 19-member candidate pool:
 \subsubsection{Decision Layer Search: Calibrated Blend vs. XGBoost Stacker}
 To combine the predictions of the 19 base members, we evaluated a wide range of decision combiners under grouped 5-fold cross-validation. One main research question was whether a machine-learned XGBoost stacking layer could replace standard probability blending:
 \begin{itemize}
-  \item \textbf{XGBoost Stacking Experiment (Tested, Not Selected):} We constructed a tabular stacking dataset of $\approx 16{,}600$ (turn, label) instances across two feature regimes: ``logits mode'' (20 raw member pre-sigmoid outputs) and ``rich mode'' (41 features including member disagreement variances, parent category scores, and intra-turn ranks). Hyperparameter grid search over 72 configurations (max depth 4, learning rate 0.06, 300 to 500 trees) achieved a tuned cross-validated Macro-F1 of \textbf{$0.5508$} (logits mode) and micro-F1 of \textbf{$0.6847$} (rich mode), significantly improving over the untuned baseline ($0.5329$).
+  \item \textbf{XGBoost Stacking Experiment (Tested, Not Selected):} We constructed a tabular stacking dataset of $\approx 16{,}600$ (turn, label) instances across two feature regimes: ``logits mode'' (20 features: the 19 members' pre-sigmoid outputs plus a label-ID feature) and ``rich mode'' (41 features including member disagreement variances, parent category scores, and intra-turn ranks). Hyperparameter grid search over 72 configurations (max depth 4, learning rate 0.06, 300 to 500 trees) achieved a tuned cross-validated Macro-F1 of \textbf{$0.5508$} (logits mode) and micro-F1 of \textbf{$0.6847$} (rich mode), improving over the untuned baseline ($0.5329$).
   \item \textbf{Calibrated Power-Mean Blending (Selected Winner):} Despite extensive tuning, the XGBoost stacker was outperformed by a \textbf{calibrated power-mean blend} ($q=+2.0$) applied to member probabilities post-Platt scaling \cite{platt1999probabilistic}:
     \begin{equation}
       \bar{p}_c = \left( \frac{1}{M} \sum_{m=1}^{M} \left[ \sigma(\alpha_m z_{m,c} + \beta_m) \right]^q \right)^{1/q}
@@ -424,7 +424,7 @@ The AntiphonyClassifier came out of a systematic empirical investigation over fo
 \begin{itemize}
   \item \textbf{Flat Sequence Base Model (M1):} Concatenated dialogues truncated to 256 tokens with \texttt{[CLS]} pooling and independent binary and modifier heads. Reached $0.68$ Macro-F1 with RoBERTa, but DeBERTa skewed heavily toward the majority class (Macro-F1 $0.53$, only modestly above the $0.42$ majority-baseline) and modifier heads failed on rare classes.
   \item \textbf{Speaker-Aware Flat Encoding (M2):} Added learnable role embeddings ($\text{Persuader}=0, \text{Persuadee}=1$) prior to masked mean-pooling. Binary Macro-F1 rose to $0.70$ (RoBERTa) and recall on the rare \texttt{deferred} modifier class improved, but overall performance remained bottlenecked by 256-token truncation.
-  \item \textbf{Dynamic Augmentation Exploration (M3):} Added EDA text augmentation \cite{wei2019eda} and raw inverse-frequency class weighting. Training collapsed. A forensic audit found two bugs: (i) checkpoint selection was mistakenly scored on \texttt{pos\_label="yes"} F1, allowing an all-yes trivial model to score $1.0$ and be saved, and (ii) raw inverse-frequency weights on the 13-example \texttt{conditional} class caused extreme gradient spikes.
+  \item \textbf{Dynamic Augmentation Exploration (M3):} Added EDA text augmentation \cite{wei2019eda} and raw inverse-frequency class weighting. Training collapsed. A forensic audit found two bugs: (i) checkpoint selection was mistakenly scored on \texttt{pos\_label="yes"} F1, so an all-yes trivial model reached $\approx 0.84$ yes-class F1 (recall $1.0$, precision $\approx 0.73$) and was saved as the best checkpoint, and (ii) raw inverse-frequency weights on the 13-example \texttt{conditional} class caused extreme gradient spikes.
   \item \textbf{Metric-Corrected Focal Loss Baseline (M4):} Fixed the evaluation harness to use true unweighted Macro-F1; implemented Class-Balanced Focal Loss ($\beta=0.999$); cascaded the binary prediction into the modifier head; added in-batch Supervised Contrastive Loss. Training stabilized, but performance plateaued at $0.649$ Macro-F1 (RoBERTa and TOD-BERT; DeBERTa $0.630$).
   \item \textbf{Token-Safe Augmentation Audit (M5):} An audit revealed that $57.5\%$ of speaker markers (\texttt{[Persuader]}) in raw transcripts were glued to newlines without spaces. Standard whitespace augmentation tokenizers fragmented these tags, corrupting role markers in $15.9\%$ of augmented instances. Implementing regex-based tokenization and Persuadee-biased mutation weights resolved the corruption, but Macro-F1 for DeBERTa remained capped at $0.670$, still short of M2's $0.70$ RoBERTa result; no backbone in this flat, 256-token family ever exceeded that RoBERTa figure, motivating the architectural change in Stage 2.
 \end{itemize}
@@ -456,7 +456,7 @@ In Antiphony, the sequence budget allocates $U=32$ turns with $L=64$ tokens per 
 \begin{equation}
   C_{\text{tokens}} = 32 \times 64 = 2{,}048 \text{ tokens}
 \end{equation}
-This budget covers $99.7\%$ of all conversational tokens across the corpus without truncation. For role-pure streams, setting $R=20$ turns per role provides capacity for up to 40 total turns, covering $98.8\%$ of dialogue trajectories.
+This budget covers $99.7\%$ of all conversational tokens across the corpus without truncation. Dialogues are first cut to their last $U=32$ turns, and each role stream then keeps at most its last $R=20$ turns, so the model sees at most 32 turns. In P4G this removes nothing: no dialogue has more than 30 turns (median 20), and no speaker has more than 20.
 
 \subsection{Memory Profiling and Hardware Guards}
 Processing a batch of size $B$ with $U$ turns of length $L$ through a 768-dimensional transformer requires flattening to $[B \cdot U, L]$. For $B=4$ and $U=32$, this requires encoding 128 sequences of length 64 in a single forward pass. On an NVIDIA Tesla T4 GPU (16\,GB VRAM), peak activation memory for DeBERTa-v3 under standard precision exceeds hardware limits. We added three hardware guards:
@@ -486,7 +486,7 @@ Processing a batch of size $B$ with $U$ turns of length $L$ through a 768-dimens
     scikit-learn and XGBoost \cite{chen2016xgboost} (baselines, stacker, metrics) & LightGBM, CatBoost & Standard metric implementations avoid home-made F1 bugs (the M3 collapse came from a hand-set metric). XGBoost is the usual stacking learner. & XGBoost stacker lost to a plain calibrated blend (\Cref{tab:combiners}). \\
     \rowcolor{lightbg}
     OPUS-MT \cite{tiedemann2020opusmt} (back-translation) & Commercial translation APIs & Free, local, runs on the Kaggle GPU, no data leaves the session. & Round trips erased hedge words (``maybe'', ``if''), which hurt the modifier task. \\
-    Qwen2.5 7B/32B/72B Instruct \cite{qwen2025qwen25} (dialogue drafts) & GPT-4-class APIs & Open weights run on free Kaggle GPUs at 4-bit, so generating 700 dialogues cost nothing. & Drafts read as machine text, which forced the Gemini paraphrasing pass. \\
+    Qwen2.5-72B Instruct \cite{qwen2025qwen25} (dialogue drafts) & GPT-4-class APIs & Open weights run on a free Kaggle H100 GPU at 4-bit, so generating 700 dialogues cost nothing. & Drafts read as machine text, which forced the Gemini paraphrasing pass. \\
     \rowcolor{lightbg}
     Gemini API, 3.5 Flash-Lite (paraphrasing, labelling) & Paraphrasing with Qwen again & Free tier, fast, and a different model family from the drafter, which reduces shared phrasing. & Free-tier rate limits; free-tier inputs may be used by Google, acceptable only because the data was synthetic. \\
     Claude~5 Sonnet, interactive agent (strategy labels) & Human annotation; scripted API calls & Five students could not hand-label 10,600 turns with up to six labels each in the four weeks available. & No request log or sampling settings to report; label granularity drifted between runs (\Cref{sec:strategy-annotation}). \\
@@ -557,7 +557,7 @@ A release is a manual command run by the developer: \texttt{modal deploy modal\_
 Monitoring is limited to the \texttt{/api/health} endpoint and Modal's request and container logs. No alert fires when the service fails; someone has to look. Real-world model quality is not monitored: the scores are stored with a \texttt{model\_version} field, but nobody compares them with actual outcomes. The database runs on Supabase's Free plan, whose plan listing includes no automatic backups that the project can restore from; Supabase advises Free-plan projects to export their own data \cite{supabasebackups}. We have made no such export, so in practice the stored accounts and messages are not backed up. This is acceptable for a demonstration with demo accounts, not for real users. Checkpoints exist on the Modal volume and on Kaggle, not in Git. We have not tested a restore.
 
 \subsection{Operator and Maintainer}
-Nawriz Ahmed Turjo built and deployed Havn and holds the Vercel, Modal and Supabase accounts; Nawriz operates the demonstration for as long as it stays online. Nawriz will maintain the apps for one month after the project's final presentation and then shut them down, deleting the Modal app, the Supabase project with all stored accounts and messages, and the two Vercel projects (\Cref{sec:retirement}). \Cref{sec:accountability} sets out who answers for system behaviour.
+Nawriz Ahmed Turjo built and deployed Havn and holds the Vercel, Modal and Supabase accounts; Nawriz operates the demonstration for as long as it stays online. Nawriz will maintain the apps for four months after the project's final presentation on 30 September 2026, that is until 30 January 2027, and then shut them down, deleting the Modal app, the Supabase project with all stored accounts and messages, and the two Vercel projects (\Cref{sec:retirement}). \Cref{sec:accountability} sets out who answers for system behaviour.
 
 \subsection{Operational Boundaries}
 Havn is a demonstration, not a production service. It has no rate limiting on sign-up or login, no database migration tool, no load testing, no model quantization and no service-level target. A production deployment would need those, plus a way to run more than one container.
@@ -619,7 +619,7 @@ A donor signs in or registers, browses a directory of fundraisers, opens a fundr
 \end{figure}
 
 \subsection{Fundraiser Workspace}
-A fundraiser lands on an overview page (\Cref{fig:ui-overview}) with summary cards (active conversations, conversations awaiting a reply, donors scored as likely to donate, median first-reply time), an AI-ranked list of the donors most likely to give, and the distribution of donation intent across open chats. The inbox (\Cref{fig:ui-inbox}) uses a three-pane layout. The left pane lists conversations with an intent badge (\emph{Likely}, \emph{Unclear}, \emph{Unlikely}) and an unread count, and can be searched or filtered to unread or likely conversations. The centre pane is the chat, where each fundraiser message carries the persuasion strategies detected in it. The right pane is the live AI analysis panel: a donation-intent gauge coloured by band (70 and above high, 31 to 69 medium, 30 and below low), the predicted outcome and confidence, the strategies used so far in the conversation, an intent timeline with one point per donor message, and the donor's latest replies.
+A fundraiser lands on an overview page (\Cref{fig:ui-overview}) with summary cards (active conversations, conversations awaiting a reply, donors scored as likely to donate, median first-reply time), an AI-ranked list of the donors most likely to give, and the distribution of donation intent across open chats. The inbox (\Cref{fig:ui-inbox}) uses a three-pane layout. The left pane lists conversations with an intent badge (\emph{Likely}, \emph{Unclear}, \emph{Unlikely}) and an unread count, and can be searched or filtered to unread or likely conversations. The centre pane is the chat, where each fundraiser message carries the persuasion categories (of the 11) detected in it; the finer 41 strategies are not shown in the app. The right pane is the live AI analysis panel: a donation-intent gauge coloured by band (70 and above high, 31 to 69 medium, 30 and below low), the predicted outcome and confidence, the strategies used so far in the conversation, an intent timeline with one point per donor message, and the donor's latest replies.
 
 \begin{figure}[htbp]
   \centering
@@ -631,7 +631,7 @@ A fundraiser lands on an overview page (\Cref{fig:ui-overview}) with summary car
 \begin{figure}[htbp]
   \centering
   \uishot[\textwidth]{fundraiser_inbox_desktop.png}
-  \caption{Fundraiser inbox. Left: conversation list with intent badges, unread counts, search, and filters. Centre: chat with strategy labels under each fundraiser message. Right: AI analysis panel with the intent gauge, predicted outcome and confidence, strategies used, intent timeline, and latest donor replies.}
+  \caption{Fundraiser inbox. Left: conversation list with intent badges, unread counts, search, and filters. Centre: chat with persuasion-category labels under each fundraiser message. Right: AI analysis panel with the intent gauge, predicted outcome and confidence, categories used, intent timeline, and latest donor replies.}
   \label{fig:ui-inbox}
 \end{figure}
 

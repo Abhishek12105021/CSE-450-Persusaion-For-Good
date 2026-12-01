@@ -2,7 +2,7 @@
 \chapter{Hyperparameters and Optimization Specifications}
 \label{app:hyperparameters}
 
-This appendix lists the complete optimization and hyperparameter configurations for all primary models developed in the capstone project, so that the runs can be reproduced exactly.
+This appendix lists the main optimization and hyperparameter settings of the primary models, taken from the configuration cells of the final notebooks (Intention: \texttt{ultimate-capstone-final-v14.ipynb}; Strategy: \texttt{multistrat-capstone\_v18.ipynb}; E-commerce: \texttt{Generic/ran-nb/generic-antiphony.ipynb}). The runs used fixed seeds, but none was repeated, so exact reproduction has not been tested.
 
 \begin{table}[htbp]
   \centering
@@ -15,13 +15,13 @@ This appendix lists the complete optimization and hyperparameter configurations 
     \midrule
     Optimizer & AdamW \cite{loshchilov2019adamw} & AdamW & AdamW \\
     \rowcolor{lightbg}
-    Base Learning Rate & $2 \times 10^{-5}$ & $2 \times 10^{-5}$ & $2 \times 10^{-5}$ \\
+    Base Learning Rate & $2 \times 10^{-5}$ (DeBERTa-v3: $5 \times 10^{-6}$) & $2 \times 10^{-5}$ (RoBERTa-large: $1 \times 10^{-5}$) & $2 \times 10^{-5}$ (DeBERTa-v3: $5 \times 10^{-6}$) \\
     Weight Decay & $0.01$ & $0.01$ & $0.01$ \\
     \rowcolor{lightbg}
-    Learning Rate Schedule & Linear warmup (10\%) & Linear warmup (10\%) & Linear warmup (10\%) \\
-    Training Epochs & 15 to 25 (early stop) & 5 to 10 epochs & 15 to 25 epochs \\
+    Learning Rate Schedule & Linear warmup (6\%; DeBERTa-v3: 10\%) & Linear warmup (6\%; RoBERTa-large: 10\%) & Linear warmup (6\%; DeBERTa-v3: 10\%) \\
+    Training Epochs & Up to 25, early stopping (patience 5) & Up to 16, early stopping (patience 5) & Up to 25, early stopping (patience 5) \\
     \rowcolor{lightbg}
-    Batch Size (Train / Eval) & $2$ / $4$ & $8$ / $16$ & $2$ / $4$ \\
+    Batch Size (Train / Eval) & $8$ / $16$ (DeBERTa-v3: $2$ / $4$) & $32$ / $64$ (RoBERTa-large: $16$ / $32$) & $8$ / $16$ (DeBERTa-v3: $2$ / $4$) \\
     Gradient Checkpointing & Enabled & Disabled & Enabled \\
     \rowcolor{lightbg}
     Primary Loss & CB-Focal ($\gamma=2, \beta=0.999$) & Asymmetric Loss ($\gamma_+=0, \gamma_-=4$) & CB-Focal ($\gamma=2, \beta=0.999$) \\
@@ -30,20 +30,20 @@ This appendix lists the complete optimization and hyperparameter configurations 
     Max Turns / Max Tokens & 32 turns $\times$ 64 tokens & 1 turn + 5 history & 32 turns $\times$ 64 tokens \\
     Role Stream Truncation & $R=20$ turns per role & N/A & $R=20$ turns per role \\
     \rowcolor{lightbg}
-    Random Seed & 42 (all seeds) & 42 (all seeds) & 42 (all seeds) \\
+    Random Seed & 42 & 42 (two members: 1337 and 2024) & 42 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \section*{XGBoost Decision Stacker Tuning Grid}
-The XGBoost stacking decision layer was tuned over 72 candidate grid configurations:
+The XGBoost stacking decision layer was tuned over 72 candidate grid configurations ($4 \times 3 \times 3 = 36$ per feature regime $\times$ 2 regimes, each with 5-fold cross-validation; \texttt{multistrat-capstone\_v18.ipynb}):
 \begin{itemize}
-  \item \textbf{Feature Regimes:} Logits Mode (20 features) and Rich Mode (41 features).
-  \item \textbf{Max Depth:} $\in \{3, 4, 6\}$ (winning value: 4).
-  \item \textbf{Number of Estimators:} $\in \{100, 300, 500\}$ (winning: 300 for macro, 500 for micro).
-  \item \textbf{Learning Rate ($\eta$):} $\in \{0.03, 0.06, 0.10\}$ (winning value: 0.06).
-  \item \textbf{Subsample / Colsample:} $0.80$ / $0.80$.
-  \item \textbf{Positive Weight Multiplier:} Scaled inverse frequency with a hard cap of $10.0$.
+  \item \textbf{Feature Regimes:} Logits Mode (20 features: the 19 members' logits plus a label-ID feature) and Rich Mode (41 features).
+  \item \textbf{Max Depth:} $\in \{2, 3, 4, 6\}$ (winning value: 4).
+  \item \textbf{Number of Estimators:} $\in \{150, 300, 500\}$ (winning: 300 for macro, 500 for micro).
+  \item \textbf{Learning Rate ($\eta$):} $\in \{0.03, 0.06, 0.12\}$ (winning value: 0.06).
+  \item \textbf{Subsample / Colsample:} $0.85$ / $0.80$.
+  \item \textbf{Positive Weight Multiplier:} Inverse label prevalence with a hard cap of $60$.
 \end{itemize}
 
 \clearpage
@@ -59,34 +59,38 @@ The XGBoost stacking decision layer was tuned over 72 candidate grid configurati
     \toprule
     \textbf{Directory / Artifact} & \textbf{File Name} & \textbf{Architectural Scope / Contents} \\
     \midrule
-    \texttt{Intention/Classifier/} & \texttt{v1\_flat\_baseline.ipynb} & Flat 256-token transformer baseline with dual heads. \\
+    \texttt{Intention/Classifier/} & \texttt{final-notebooks/\allowbreak v1 - base.ipynb} & Flat 256-token transformer baseline with dual heads. \\
     \rowcolor{lightbg}
-    & \texttt{v2\_speaker\_aware.ipynb} & Additive role embeddings prior to masked pooling. \\
-    & \texttt{v3\_augmentation\_collapse.ipynb} & EDA augmentation run diagnosing metric and weight bugs. \\
+    & \texttt{final-notebooks/\allowbreak v2 - speaker-aware-encoding.ipynb} & Additive role embeddings prior to masked pooling. \\
+    & \texttt{notebooks/\allowbreak capstone-v3-augmented.ipynb} & EDA augmentation run diagnosing metric and weight bugs. \\
     \rowcolor{lightbg}
-    & \texttt{v4\_loss\_metric\_fix.ipynb} & True Macro-F1 metric selection, CB-Focal, and SupCon. \\
-    & \texttt{v5\_token\_safe\_aug.ipynb} & Forensic regex tokenization fixing speaker marker gluing. \\
+    & \texttt{notebooks/\allowbreak capstone-v4-focal-contrastive.ipynb} & True Macro-F1 metric selection, CB-Focal, and SupCon. \\
+    & \texttt{notebooks/\allowbreak capstone-v5-augfix.ipynb} & Forensic regex tokenization fixing speaker marker gluing. \\
     \rowcolor{lightbg}
-    & \texttt{v6\_hierarchical\_dialogue.ipynb} & Hierarchical transformer with inter-turn self-attention. \\
-    & \texttt{v8\_hierarchical\_bt.ipynb} & Hierarchical transformer with back-translation. \\
+    & \texttt{notebooks/\allowbreak capstone-v6-hierarchical.ipynb} & Hierarchical transformer with inter-turn self-attention. \\
+    & \texttt{notebooks/\allowbreak capstone-v8-hierarchical-augplus.ipynb} & Hierarchical transformer with back-translation. \\
     \rowcolor{lightbg}
-    & \texttt{v9\_ensemble\_dropout.ipynb} & Tri-model soft ensembling and Monte Carlo uncertainty. \\
-    & \texttt{v10\_last\_turn\_gated.ipynb} & Last-Persuadee-turn sigmoid gating architecture. \\
+    & \texttt{notebooks/\allowbreak improvement-nb/\allowbreak capstone-v9-oracle.ipynb} & Tri-model soft ensembling and Monte Carlo uncertainty. \\
+    & \texttt{notebooks/\allowbreak improvement-nb/\allowbreak capstone-v10-coda.ipynb} & Last-Persuadee-turn sigmoid gating architecture. \\
     \rowcolor{lightbg}
-    & \texttt{v13\_solo\_binary.ipynb} & Modifier head removal and dedicated binary capacity. \\
-    & \texttt{v14\_antiphony.ipynb} & Dual-stream cross-attention Antiphony architecture. \\
+    & \texttt{notebooks/\allowbreak improvement-nb/\allowbreak capstone-v13-solo.ipynb} & Modifier head removal and dedicated binary capacity (second pass). \\
+    & \texttt{notebooks/\allowbreak improvement-nb/\allowbreak capstone-v14-antiphony.ipynb} & Dual-stream cross-attention Antiphony architecture (second pass). \\
+    \rowcolor{lightbg}
+    & \texttt{notebooks on\_updated\_dataset/\allowbreak ultimate-capstone-final-v13.ipynb}, \texttt{\ldots-v14.ipynb} & v13 and v14 rerun on the third-pass labels. \\
     \midrule
-    \texttt{Strategy/} & \texttt{multistrat-capstone2-final.ipynb} & 39-strategy baseline with decoupled training tests. \\
+    \texttt{Strategy/} & \texttt{Notebooks/\allowbreak Previous\_versions/\allowbreak multi-strat-intention-category-v2-final-cleaned.ipynb} & 39-strategy baseline with decoupled training tests. \\
     \rowcolor{lightbg}
-    & \texttt{multistrat-capstone\_v17.ipynb} & 19-member pool, Asymmetric Loss, calibrated blends. \\
-    & \texttt{multistrat-capstone\_v18.ipynb} & 72-grid XGBoost stacker search vs. power-mean blend. \\
+    & \texttt{Notebooks/\allowbreak Final/\allowbreak multistrat-capstone\_v17.ipynb} & 19-member pool, Asymmetric Loss, calibrated blends. \\
+    & \texttt{Notebooks/\allowbreak Final/\allowbreak multistrat-capstone\_v18.ipynb} & 72-grid XGBoost stacker search vs. power-mean blend. \\
     \rowcolor{lightbg}
-    & \texttt{pipeline.py} & Automated schema validation for strategy batches. \\
+    & \texttt{Annotation/\allowbreak pipeline.py} & Automated schema validation for strategy batches. \\
     \midrule
-    \texttt{Generic/} & \texttt{generate\_negotiation\_dialogues.py} & Persona-conditioned synthetic generation engine. \\
+    \texttt{Generic/} & \texttt{Dataset/\allowbreak Qwen-datagen.ipynb}; \texttt{Dataset/\allowbreak build\_advanced\_dialogues.py} & Persona-conditioned synthetic generation (Qwen2.5-72B drafting and dialogue assembly). \\
     \rowcolor{lightbg}
-    & \texttt{humanize\_dialogues\_gemini.py} & Gemini Flash organic paraphrasing and jitter script. \\
-    & \texttt{run\_adversarial\_ablation.py} & Input ablation harness (LTR, LTR+M, FHO, PRO). \\
+    & \texttt{Dataset/\allowbreak paraphase\_pipeline.py} & Gemini Flash organic paraphrasing and jitter script. \\
+    & \texttt{generic-v14-antiphony.ipynb}; \texttt{ran-nb/\allowbreak generic-antiphony.ipynb}; \texttt{ran-nb-reversal/\allowbreak generic-antiphony-reversal.ipynb} & Antiphony on the canonical ($N=500$) and augmented ($N=700$) benchmarks; skew stress test. \\
+    \rowcolor{lightbg}
+    & \texttt{Final/\allowbreak ArmA/}, \texttt{Final/\allowbreak ArmB/}, \texttt{Final/\allowbreak ArmC/} (notebooks) & Input ablation harness (LTR, LTR+M, FHO, PRO) and reversal arms. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -250,9 +254,9 @@ This appendix follows the model card format of Mitchell et al.\ \cite{mitchell20
     Models & (1) Antiphony intention model, DeBERTa-v3-base encoder, trained on P4G second-pass labels (738 yes / 279 no). (2) Antiphony buyer-seller model, DeBERTa-v3-base, trained on the 700-dialogue synthetic commerce benchmark. (3) Speaker-aware RoBERTa-base multi-label category model, 11 categories, no dialogue context. \\
     \rowcolor{lightbg}
     Developers & BUET CSE Group 10, 2026 (\Cref{sec:participation}). \\
-    Intended use & Research and classroom demonstration: an advisory estimate, shown to a persuader, of whether an English-language chat will end in a donation or purchase; strategy tags for auditing persuasion. \\
+    Intended use & Research and classroom demonstration: an advisory estimate, shown to a persuader, of whether an English-language chat will end in a donation or purchase; persuasion-category tags (11 categories) for auditing persuasion. \\
     \rowcolor{lightbg}
-    Out of scope & Automated decisions about people; credit, pricing or eligibility decisions; any use without telling the persuadee; Bangla or Banglish text; generating persuasive messages. \\
+    Out of scope & Automated decisions about people; credit, pricing or eligibility decisions; any use beyond this classroom demonstration without telling the persuadee (the demonstration itself does not tell them, an acknowledged exception; \Cref{sec:society}); Bangla or Banglish text; generating persuasive messages. \\
     Inputs & Up to 32 turns of 64 tokens, with speaker roles; category model: one persuader turn. \\
     \rowcolor{lightbg}
     Metrics & Binary Macro-F1 on a held-out test split; category micro- and macro-F1. \\
@@ -282,10 +286,10 @@ This appendix follows the model card format of Mitchell et al.\ \cite{mitchell20
     Collection & P4G from ConvoKit; three labelling passes by five students. & Claude~5 Sonnet agent, 200-turn batches, four runs (one per member), first-batch sign-off and cross-check by the team. & Drafted by Qwen2.5, paraphrased by Gemini, audited in full by the team. \\
     \rowcolor{lightbg}
     Personal data & P4G has anonymised crowd-worker text; no Bangladeshi users. & Same source. & None; all synthetic, names invented. \\
-    Known issues & Reliability measured only as raw two-pass agreement (92.21\% on 154 dialogues); no chance-corrected statistic. & LLM labels; label density differs about two-fold between runs; ceiling $\approx 0.79$. & Synthetic; much of the signal sits in the closing turn. \\
+    Known issues & Reliability measured only as raw two-pass agreement (92.21\% on 154 dialogues); no chance-corrected statistic. & LLM labels; label density differs about two-fold between runs; estimated ceiling $\approx 0.79$ (model-based, not a bound). & Synthetic; much of the signal sits in the closing turn. \\
     \rowcolor{lightbg}
     Distribution & Project repository, Apache-2.0; P4G terms (Apache-2.0) apply to the dialogue text. & Project repository, Apache-2.0. & Project repository, Apache-2.0. \\
-    Maintenance & \multicolumn{3}{l}{Havn maintained by Nawriz Ahmed Turjo until one month after the final presentation (\Cref{sec:commercialisation}).} \\
+    Maintenance & \multicolumn{3}{l}{Havn maintained by Nawriz Ahmed Turjo until 30 January 2027, then shut down (\Cref{sec:commercialisation}).} \\
     \bottomrule
   \end{tabularx}
 \end{table}
