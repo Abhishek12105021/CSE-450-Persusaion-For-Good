@@ -406,7 +406,7 @@ The Power-Mean Blend edges the Bagged Candidate Ensemble by $0.0004$ macro-F1 an
 
 At its micro-optimal point, the Bagged 19-Member Pool achieves \textbf{$0.7062$ micro-F1} and \textbf{$0.5642$ macro-F1}, which beats every other operating point in \Cref{tab:operating-points} on both metrics. Three caveats apply:
 \begin{enumerate}
-  \item \textbf{Overlapping Intervals:} Cluster-bootstrap 95\% confidence intervals for macro-F1 ([0.533, 0.589] for the Bagged Pool at its micro-selected decode and [0.535, 0.580] at its macro-selected decode; [0.534, 0.581] for the Power-Mean Blend) overlap heavily, so the difference between the two formulations cannot be resolved at this test size. Overlap alone does not show that they are equivalent, and we ran no paired test of the difference.
+  \item \textbf{Overlapping Intervals:} Cluster-bootstrap 95\% confidence intervals for macro-F1 ([0.533, 0.589] for the Bagged Pool at its micro-selected decode and [0.535, 0.580] at its macro-selected decode; [0.534, 0.581] for the Power-Mean Blend) overlap substantially. Without a paired comparison we cannot tell whether the difference between the two formulations is statistically significant, and overlap alone does not show that they are equivalent.
   \item \textbf{Selection Inversion Noise:} In the Bagged Pool, the micro-selected decode scores higher on macro-F1 ($0.5642$) than its own macro-selected decode ($0.5593$). This inversion indicates validation-to-test selection variance rather than true structural superiority.
   \item \textbf{Ceiling Proximity:} Against the estimated cross-segment consistency ceiling of the LLM annotation ($\approx 0.79$, \Cref{sec:strategy-annotation}), the Power-Mean Blend's $0.6949$ is about $88\%$ of the ceiling and the Bagged Pool's $0.7062$ about $89\%$. Because the ceiling is itself a model-based estimate, these ratios are indicative only.
 \end{enumerate}
@@ -647,7 +647,7 @@ Why did the Pre-Reversal-Only ($\text{Ablation}_{\text{PRO}}$) monolithic model 
     \midrule
     FR1 & Test Macro-F1 $>0.84$ on third-pass labels (Ch.~3) & Test split, $n=153$ & RoBERTa $0.8446$ passes. DeBERTa ($0.8217$) and TOD-BERT ($0.8378$) do not (\Cref{tab:results-part3}). & \textbf{MET} (1 of 3 backbones) \\
     \rowcolor{lightbg}
-    FR2 & Predict categories and strategies with $|\mathbf{y}_t| \le 6$; category micro-F1 above the best single-encoder run ($0.6696$) (post hoc) & Test split, 1,495 turns & Blend $0.6949$ micro / $0.5597$ macro (\Cref{tab:strategy-arc}). Scores measure agreement with LLM labels. & \textbf{MET} \\
+    FR2 & Predict categories and strategies with $|\mathbf{y}_t| \le 6$; category micro-F1 above the best single-encoder run ($0.6696$) (post hoc) & Test split, 1,495 turns & Blend $0.6949$ micro / $0.5597$ macro (\Cref{tab:strategy-arc}). Scores measure agreement with LLM labels. The 6-label cap is enforced on the annotations only; it was not verified on predictions. & \textbf{MET} \\
     FR3 & No future turns, no smoothing, no annotator identity in the model input (post hoc) & Code inspection & v17 builds the input from the turn and its preceding context only and sets \texttt{use\_annotator\_feature=False}; no step pools predictions across a dialogue. The served Havn tagger uses no context at all. & \textbf{MET} \\
     \rowcolor{lightbg}
     FR4 & Test Macro-F1 above the majority baseline and the last-turn control on the commerce benchmark (post hoc) & Test split, $n=105$ & $0.9619$ vs.\ $0.3438$ and $0.9235$ (\Cref{tab:transfer-benchmark}). Data is synthetic. & \textbf{MET} (synthetic data only) \\
@@ -655,7 +655,7 @@ Why did the Pre-Reversal-Only ($\text{Ablation}_{\text{PRO}}$) monolithic model 
     \rowcolor{lightbg}
     FR6 & Calibrated probabilities and tunable thresholds (post hoc) & Validation grid search & Thresholds tuned on validation for every model; strategy members Platt-calibrated. Calibration of the intention probabilities (e.g.\ expected calibration error) was not measured. & \textbf{PARTLY MET} \\
     \midrule
-    NFR1 & Fixed seeds in every script & Code inspection & Seed $42$ everywhere. No run was repeated to confirm the same numbers come back. & \textbf{PARTLY MET} \\
+    NFR1 & Fixed seeds in every script & Code inspection & Seed $42$ everywhere, except four strategy-ensemble encoders with fixed seeds 1337 (three) and 2024 (one). No run was repeated to confirm the same numbers come back. & \textbf{PARTLY MET} \\
     \rowcolor{lightbg}
     NFR2 & Train every model on one 16\,GB T4 & Run logs & All runs completed after the memory guards of \Cref{sec:detailed-design}. & \textbf{MET} \\
     NFR3 & Report strategy scores against a measured ceiling & Near-duplicate analysis & $0.6949 / 0.79 \approx 88\%$ of the estimated cross-segment ceiling, a model-based estimate of LLM run consistency, not human agreement. & \textbf{MET} \\
@@ -709,7 +709,7 @@ No fundraiser, merchant, donor, buyer or Pathao representative used the Havn app
 Over the course of the capstone, the final system departed from the early project proposals in four major ways:
 \begin{enumerate}
   \item \textbf{Rejection of the XGBoost Stacking Decision Layer:} Early design specifications proposed an XGBoost stacking decision layer. Tuning experiments (v17/v18) showed that an XGBoost stacker can be trained ($0.5508$ macro-F1), but a calibrated power-mean blend scores higher under cross-validation ($0.5716$). The stacker was retained as a documented baseline, and the power-mean blend shipped.
-  \item \textbf{Deprecation of the Minority Modifier Head:} Early proposals treated intention as a joint binary-plus-modifier task. The modifier head suffered from extreme class sparsity (9 training examples for \texttt{conditional}), never broke $0.45$ F1, and degraded binary performance. Following supervisory advice, the modifier task was removed, recovering substantial binary capacity.
+  \item \textbf{Deprecation of the Minority Modifier Head:} Early proposals treated intention as a joint binary-plus-modifier task. The modifier head suffered from extreme class sparsity (9 training examples for \texttt{conditional}), peaked at about $0.45$ F1 ($0.452$), and degraded binary performance. Following supervisory advice, the modifier task was removed, recovering substantial binary capacity.
   \item \textbf{Correction of Default Right-Truncation:} Initial benchmark scripts used standard Hugging Face right-truncation, causing an apparent necessity gap of $0.1600$. Investigation found that $30.4\%$ of dialogues exceeded 512 tokens. Reconfiguring tokenizers to left-truncation restored the proximal closing exchanges ($+0.1198$ Macro-F1 recovery).
   \item \textbf{Rollback of Uncalibrated Category Augmentation:} In the category classification pipeline, applying fine-strategy augmentation rules to category training inflated the training rows of that earlier split ($7{,}562$ training turns in the v1/v2 notebooks, not the $7{,}592$-turn split of v17/v18) to $64{,}082$ ($88.2\%$ synthetic), exhausting GPU compute limits. Augmentation was deactivated for categories, completing a clean 7-model run in 177 minutes with zero data degradation.
 \end{enumerate}

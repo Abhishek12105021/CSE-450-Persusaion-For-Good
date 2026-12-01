@@ -112,7 +112,7 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     Ground-Truth Label Noise in P4G & Data Quality & High & High & Executed 3-pass manual re-annotation, establishing strict unconditional commitment ground truth. \\
     \rowcolor{lightbg}
     Extreme Long-Tail Strategy Sparsity & Modeling Feasibility & High & High & Pivoted primary target to 11 communicative categories; formulated multi-task Asymmetric Loss regularizer. \\
-    Hardware GPU Memory (OOM) on Hierarchical Models & Technical Constraints & Med & High & Implemented micro-batch slicing ($B=2$), gradient checkpointing, and dynamic memory allocation guards. \\
+    Hardware GPU Memory (OOM) on Hierarchical Models & Technical Constraints & Med & High & Implemented micro-batch slicing ($B=2$ for DeBERTa-v3, 8 otherwise), gradient checkpointing, and dynamic memory allocation guards. \\
     \rowcolor{lightbg}
     Subjective Drift in Strategy Annotation & Data Integrity & Med & Med & Enforced 4-tier decision protocol (Removal Test, Density Cap) and automated closed-world validation checks. \\
     Tokenizer Truncation Artifacts & Evaluation Validity & Med & High & Conducted forensic token length audits; converted default right-truncation to left-truncation. \\

@@ -27,10 +27,10 @@ This appendix lists the main optimization and hyperparameter settings of the pri
     Primary Loss & CB-Focal ($\gamma=2, \beta=0.999$) & Asymmetric Loss ($\gamma_+=0, \gamma_-=4$) & CB-Focal ($\gamma=2, \beta=0.999$) \\
     Auxiliary Loss & SupCon ($\tau=0.1, \lambda=0.3$) & Strategy Head ($\lambda=0.2$) & SupCon ($\tau=0.1, \lambda=0.3$) \\
     \rowcolor{lightbg}
-    Max Turns / Max Tokens & 32 turns $\times$ 64 tokens & 1 turn + 5 history & 32 turns $\times$ 64 tokens \\
+    Max Turns / Max Tokens & 32 turns $\times$ 64 tokens & 1 turn + 0 or 3 prior turns (per member) & 32 turns $\times$ 64 tokens \\
     Role Stream Truncation & $R=20$ turns per role & N/A & $R=20$ turns per role \\
     \rowcolor{lightbg}
-    Random Seed & 42 & 42 (two members: 1337 and 2024) & 42 \\
+    Random Seed & 42 & 42 (four members: three 1337, one 2024) & 42 \\
     \bottomrule
   \end{tabularx}
 \end{table}

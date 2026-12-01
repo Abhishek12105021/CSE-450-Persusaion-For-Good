@@ -36,7 +36,8 @@
   {\textbf{\color{PassC}Third Pass}\enspace\textbf{Strict commitment}\\[2pt]
    \scriptsize \emph{yes} only for a clear, unconditional commitment\\
    any hesitation, condition or deferral counts as \emph{no}\\[2pt]
-   \emph{``I'll donate \$1 now, and I might give more later''} is now \emph{no}};
+   \emph{``I'll donate \$1 now, and I might give more later''} is now \emph{no}:\
+   a hedge in the same statement makes the whole answer \emph{no}};
 \draw[flow, line width=1.2pt, draw=PassB] (p1.south -| 0.5,0) -- (p2.north -| 0.5,0);
 \draw[flow, line width=1.2pt, draw=PassC] (p2.south -| 0.5,0) -- (p3.north -| 0.5,0);
 

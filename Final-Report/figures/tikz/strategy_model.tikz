@@ -27,7 +27,7 @@
 
 % ======================= input ======================================================
 \node[neu, text width=3.1cm] (in) at (1.85,0)
-  {\textbf{Input}\\[1pt]\scriptsize a Persuader turn plus up to five turns of context};
+  {\textbf{Input}\\[1pt]\scriptsize a Persuader turn plus 0 or 3 prior turns (per member)};
 
 % ======================= band 1: transformer recipe =================================
 \node[rstep] (t1) at (4.99,-2.6)

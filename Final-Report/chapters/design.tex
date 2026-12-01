@@ -38,7 +38,7 @@ The system is a modular, multi-tier pipeline for asymmetric multi-turn dialogue.
     \rowcolor{lightbg}
     \textbf{Utterance Encoder} & Batched token IDs $[B \times U, L]$ & Turn matrices $\mathbf{U} \in \mathbb{R}^{B \times U \times d}$ & Executes single batched forward pass; performs masked mean-pooling; enforces memory guards. \\
     \midrule
-    \textbf{Strategy Classifier} & Persuader turn $u_t + \mathcal{H}_t$ (5-turn context) & Predicted categories $\hat{\mathbf{c}}_t$ \& strategies $\hat{\mathbf{y}}_t$ & Multi-task learning under Asymmetric Loss; ensembles 19 members via calibrated power-mean blend. \\
+    \textbf{Strategy Classifier} & Persuader turn $u_t + \mathcal{H}_t$ (0 or 3 prior turns, depending on the ensemble member) & Predicted categories $\hat{\mathbf{c}}_t$ \& strategies $\hat{\mathbf{y}}_t$ & Multi-task learning under Asymmetric Loss; ensembles 19 members via calibrated power-mean blend. \\
     \midrule
     \rowcolor{lightbg}
     \textbf{Antiphony Intention Network} & Full dialogue turn vectors $\mathbf{U}$ & Commitment probability $P(y = \text{yes} \mid \mathcal{D})$ & Role disentanglement ($R=20$); directional cross-attention; trajectory GRU tracking; dual pooling fusion. \\
@@ -181,8 +181,8 @@ A deployed model never sees which segment labelled a turn, so it has to generali
 The original P4G benchmark \cite{wang2019persuasion} recorded numeric donation values reported by Mechanical Turk workers. A systematic manual audit, however, found severe discrepancies between these tabular records and the conversation text:
 \begin{itemize}
   \item In Dialogue \#124, the Persuader asks ``We have you down for a \$10 donation. Is that correct?'' and the Persuadee explicitly confirms ``Yes that is'', yet the recorded donation amount is \$0.
-  \item In Dialogue \#842, the Persuadee states: ``I will absolutely look to donating something later'', while both numeric donation fields show \$0.
 \end{itemize}
+Not every \$0 record is a contradiction. In Dialogue \#842, the Persuadee says ``I will absolutely look to donating something later'' and later ``i will say \$0.00'', and both numeric donation fields show \$0. This is a boundary case rather than a logging error: the promise is a deferral, which our strict third-pass rule labels \texttt{no}, so the label and the record agree. Such cases show why the label must be read from the whole dialogue rather than from a single upbeat sentence.
 Classifiers trained on the unverified tabular values learn spurious logging noise instead of the commitments actually made in the conversation.
 
 \begin{figure}[htbp]
@@ -461,7 +461,7 @@ This budget covers $99.7\%$ of all conversational tokens across the corpus witho
 \subsection{Memory Profiling and Hardware Guards}
 Processing a batch of size $B$ with $U$ turns of length $L$ through a 768-dimensional transformer requires flattening to $[B \cdot U, L]$. For $B=4$ and $U=32$, this requires encoding 128 sequences of length 64 in a single forward pass. On an NVIDIA Tesla T4 GPU (16\,GB VRAM), peak activation memory for DeBERTa-v3 under standard precision exceeds hardware limits. We added three hardware guards:
 \begin{enumerate}
-  \item \textbf{Micro-Batch Slicing:} Training batch size is set to $B=2$, with evaluation batch size $B=4$.
+  \item \textbf{Micro-Batch Slicing:} Training and evaluation batch sizes are $B=8$ and $B=16$; for DeBERTa-v3 they are cut to $B=2$ and $B=4$.
   \item \textbf{Gradient Checkpointing:} Intermediate activation maps are discarded during the forward pass and recomputed during backpropagation, reducing activation memory by $\approx 60\%$.
   \item \textbf{PyTorch Dynamic Memory Allocation:} Enabled \texttt{expandable\_segments:True} in the PyTorch CUDA allocator to eliminate memory fragmentation during variable-length sequence packing.
 \end{enumerate}
@@ -519,7 +519,7 @@ We did not run a formal code review process. Most commits went straight to the m
 Neither repository has continuous integration: there is no GitHub Actions workflow or other automated pipeline. The Havn test suites run by hand (\Cref{sec:havn-impl}), and deployment is a manual CLI command (\Cref{sec:deployment}). Adding a CI job that runs the three Havn test suites on every push is the first step a maintainer should take.
 
 \subsection{Deterministic Seeding and Audit Artifacts}
-For reproducibility, all scripts call a central seeding utility that sets Python \texttt{random}, NumPy, and PyTorch CPU/CUDA RNG states to Seed $= 42$. All trained model weights, out-of-fold validation predictions, and test evaluation matrices were serialized as immutable \texttt{.pt} and \texttt{.jsonl} artifacts.
+For reproducibility, all scripts call a central seeding utility that sets Python \texttt{random}, NumPy, and PyTorch CPU/CUDA RNG states to Seed $= 42$. The only exceptions are four encoder members of the strategy ensemble, which use their own fixed seeds (three use 1337 and one uses 2024). All trained model weights, out-of-fold validation predictions, and test evaluation matrices were serialized as immutable \texttt{.pt} and \texttt{.jsonl} artifacts.
 
 \subsection{Havn Web Application Implementation}
 \label{sec:havn-impl}
