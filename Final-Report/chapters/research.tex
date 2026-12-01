@@ -136,7 +136,7 @@ We assessed feasibility along four dimensions. The assessment rests on these ass
   \item The P4G corpus is complete enough (1,017 dialogues) to learn commitment from text, once its labels are corrected.
   \item An LLM agent can apply the 41-strategy protocol consistently enough that a model can learn from its labels.
   \item Synthetic buyer--merchant dialogues are close enough to real chats to test transfer, though not to measure real-world accuracy.
-  \item The free tiers of the Gemini API, Vercel, Modal (US\$5 monthly free credit on our account) and Supabase cover a demonstration with a handful of concurrent users.
+  \item The free tiers of the Gemini API, Vercel, Modal (US\$30 monthly free credit on our account) and Supabase cover a demonstration with a handful of concurrent users.
 \end{enumerate}
 \begin{enumerate}
   \item \textbf{Technical Feasibility:} The approach uses mature tools: PyTorch, pre-trained Hugging Face encoders, and standard optimization libraries. Chapter~5 confirms it: Antiphony reaches $0.8623$ Macro-F1 on second-pass labels and trains in 3 to 4 GPU hours on one T4 (A1, A2).

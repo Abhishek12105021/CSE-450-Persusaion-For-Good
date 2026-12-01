@@ -497,7 +497,7 @@ Processing a batch of size $B$ with $U$ turns of length $L$ through a 768-dimens
     FastAPI, SQLAlchemy~2, Pydantic~2 (Havn API) & Flask, Django & Same language as the models, so the API loads the PyTorch checkpoints in-process; native WebSocket support. & In-process queues and WebSocket hub force a single container (\Cref{sec:deployment}). \\
     Vercel (frontend hosting) & Netlify, GitHub Pages & Free hobby tier, deploy from the CLI, rewrite rule for client-side routing. & Static hosting only; it cannot run PyTorch, so inference lives on Modal. \\
     \rowcolor{lightbg}
-    Modal (API and model hosting) & Hugging Face Spaces, Render, a VPS & Scale-to-zero containers billed per second, inside the US\$5 monthly free credit on our account; checkpoints on a mounted volume. & 35--65\,s cold start after 15 idle minutes; one container was preempted mid-demo. \\
+    Modal (API and model hosting) & Hugging Face Spaces, Render, a VPS & Scale-to-zero containers billed per second, inside the US\$30 monthly free credit on our account; checkpoints on a mounted volume. & 35--65\,s cold start after 15 idle minutes; one container was preempted mid-demo. \\
     Supabase Postgres (Havn data) & SQLite on the container, Neon & Managed Postgres with a free tier; the same SQLAlchemy code runs on local SQLite for tests. & Region cannot be changed after creation; data sits in Tokyo (\Cref{sec:standards}). \\
     \rowcolor{lightbg}
     Git and GitHub \cite{git} & None considered & Version history for notebooks, report and app. & Notebooks diff poorly, so review of model code was hard (\Cref{sec:implementation}). \\
