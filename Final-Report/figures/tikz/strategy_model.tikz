@@ -30,7 +30,7 @@
   {\textbf{Input}\\[1pt]\scriptsize a Persuader turn plus 0 or 3 prior turns (per member)};
 
 % ======================= band 1: transformer recipe =================================
-\node[rstep] (t1) at (4.99,-2.6)
+\node[rstep, text width=1.62cm] (t1) at (4.99,-2.6)
   {\textbf{Pretrained transformer}\\[1pt] RoBERTa-base, RoBERTa-large or ELECTRA-base};
 \node[rstep] (t2) at (7.13,-2.6)
   {\textbf{Role embedding}\\[1pt] added to every token: Persuader or Persuadee};
