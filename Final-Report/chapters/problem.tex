@@ -95,7 +95,7 @@ The technical challenges addressed in this capstone project constitute a complex
     \rowcolor{lightbg}
     \textbf{P6} & \textbf{Stakeholder Involvement and Conflicts} \newline Involves diverse stakeholder groups with widely varying needs. & Direct conflict between commercial merchants aiming to maximize conversion velocity and consumers requiring protection from predatory manipulation; academic requirements for reproducible open-source benchmarks vs. strict privacy constraints prohibiting the release of private customer chats. \\
     \midrule
-    \textbf{P7} & \textbf{Interdependence} \newline High-level problem with many interconnected sub-problems. & Tight cascading dependencies across three datasets ($N=1{,}017$ P4G, $10{,}600$ strategy turns, $N=700$ negotiation benchmark); tightening ground-truth intention labels in Pass 3 necessitated retraining and recalibrating the entire downstream 14-model architectural lineage. \\
+    \textbf{P7} & \textbf{Interdependence} \newline High-level problem with many interconnected sub-problems. & Tight cascading dependencies across three datasets ($N=1{,}017$ P4G, $10{,}600$ strategy turns, $N=700$ negotiation benchmark); tightening ground-truth intention labels in the third pass necessitated retraining and recalibrating the entire downstream 14-model architectural lineage. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -126,7 +126,7 @@ The technical challenges addressed in this capstone project constitute a complex
 \subsection{Project Objectives}
 To address this problem formulation, the project pursued seven verifiable engineering objectives:
 \begin{enumerate}[label=\textbf{O\arabic*.}]
-  \item \textbf{Curation of Ground-Truth Intention Corpus:} Re-annotate the 1,017-dialogue P4G corpus in three passes to resolve discrepancies between recorded metadata and transcript text, producing a cleaned binary benchmark (694 yes / 323 no) with a measured reliability check (single-annotator test-retest agreement of $92.21\%$ on 154 dialogues).
+  \item \textbf{Curation of Ground-Truth Intention Corpus:} Re-annotate the 1,017-dialogue P4G corpus in three passes to resolve discrepancies between recorded metadata and transcript text, producing a cleaned binary benchmark (694 yes / 323 no) with a measured reliability check (cross-checked relabelling, with $92.21\%$ two-pass agreement on a 154-dialogue check slice).
   \item \textbf{Systematic Intention Architecture Evolution:} Implement and evaluate 14 successive intention classification architectures across four evolutionary stages, overcoming the 256-token context ceiling of flat transformers and arriving at the role-disentangled \textit{AntiphonyClassifier} (Dual-Stream Cross-Attention Architecture).
   \item \textbf{Establish State-of-the-Art Intention Prediction:} On held-out test splits, exceed $0.86$ Macro-F1 on second-pass labels and $0.84$ Macro-F1 on strict third-pass labels across multiple pre-trained transformer backbones (RoBERTa, DeBERTa-v3, TOD-BERT).
   \item \textbf{Fine-Grained Persuasion Strategy Annotation:} Construct a verified multi-label dataset of $10{,}600$ Persuader utterances annotated under an 11-category, 41-strategy hierarchical taxonomy under strict decision protocols, and derive an empirical cross-annotator agreement ceiling ($0.79$ micro-F1).

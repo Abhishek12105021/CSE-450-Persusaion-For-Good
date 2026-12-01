@@ -201,7 +201,7 @@ Whenever prompt narratives, retrospective slides, or draft summaries contradict 
     \textbf{C3} & Strategy Prevalence Tail & Annotation doc had erroneous tail counts (e.g. \texttt{door\_in\_the\_face} 15). & Recomputed directly from \texttt{multilabel\_merged.jsonl} ($2, 5, 5, 8, 7, 14, 21, 27, 31$). \\
     \midrule
     \rowcolor{lightbg}
-    \textbf{C4} & Strategy Annotator ID & Conflicting references to Claude models and manual raters. & Confirmed as Anthropic Claude 5 Sonnet driven as an interactive agent in four annotation runs, each with one human sign-off after its first batch. No human relabelled later batches. \\
+    \textbf{C4} & Strategy Annotator ID & Conflicting references to Claude models and manual raters. & Confirmed as Anthropic Claude 5 Sonnet driven as an interactive agent in four annotation runs, one per member (Shams, Monjur, Nawriz, Abhishek), each signed off after its first batch and cross-checked by the other members. No human relabelled the corpus from scratch. \\
     \midrule
     \textbf{C5} & E-Commerce Dataset Counts & Text prompts claimed 250/250 and 6 outcome classes. & Frozen files contain $262$ no / $238$ yes ($N=500$) and $362$ no / $338$ yes ($N=700$) across 4 outcome classes. \\
     \midrule
@@ -223,10 +223,10 @@ Whenever prompt narratives, retrospective slides, or draft summaries contradict 
     \rowcolor{lightbg}
     \textbf{C12} & Directive Issuer & Referred to ``supervisor'' vs ``course instructor''. & Confirmed as the project supervisor, \SupervisorName. \\
     \midrule
-    \textbf{C13} & Pass Numbering & Guidelines and reports used divergent pass labels. & Followed \texttt{donation\_intent.md}: Pass 1 (dual), Pass 2 (binary), Pass 3 (strict). \\
+    \textbf{C13} & Pass Numbering & Guidelines and reports used divergent pass labels. & Standardised on the names used in Chapter~1: first pass (dual-field), second pass (binary), third pass (strict). \\
     \midrule
     \rowcolor{lightbg}
-    \textbf{C14} & Agreement Scope & 92.21\% cited as a 5-annotator study. & Clarified: 92.21\% is one annotator labelling the same 154 dialogues twice (test-retest), not agreement between annotators. \\
+    \textbf{C14} & Agreement Scope & 92.21\% cited as a 5-annotator study. & Clarified: 92.21\% is raw agreement between two labelling passes over a 154-dialogue check slice, made during the cross-checked relabelling; it is not a chance-corrected inter-annotator statistic. \\
     \midrule
     \textbf{C15} & HiTrans Attribution & Chronicle cited ``Le et al., EMNLP 2021''. & Corrected to Li et al., COLING 2020 \cite{li2020hitrans}. \\
     \bottomrule
@@ -247,7 +247,7 @@ This appendix follows the model card format of Mitchell et al.\ \cite{mitchell20
   \label{tab:modelcard}
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.18\textwidth} X}
     \toprule
-    Models & (1) Antiphony intention model, DeBERTa-v3-base encoder, trained on P4G pass-2 labels (738 yes / 279 no). (2) Antiphony buyer-seller model, DeBERTa-v3-base, trained on the 700-dialogue synthetic commerce benchmark. (3) Speaker-aware RoBERTa-base multi-label category model, 11 categories, no dialogue context. \\
+    Models & (1) Antiphony intention model, DeBERTa-v3-base encoder, trained on P4G second-pass labels (738 yes / 279 no). (2) Antiphony buyer-seller model, DeBERTa-v3-base, trained on the 700-dialogue synthetic commerce benchmark. (3) Speaker-aware RoBERTa-base multi-label category model, 11 categories, no dialogue context. \\
     \rowcolor{lightbg}
     Developers & BUET CSE Group 10, 2026 (\Cref{sec:participation}). \\
     Intended use & Research and classroom demonstration: an advisory estimate, shown to a persuader, of whether an English-language chat will end in a donation or purchase; strategy tags for auditing persuasion. \\
@@ -278,14 +278,14 @@ This appendix follows the model card format of Mitchell et al.\ \cite{mitchell20
     \midrule
     Motivation & Replace P4G's unreliable donation field with text-grounded commitment labels. & Turn-level strategy labels for modeling how persuaders argue. & Test transfer to buyer--merchant chats without collecting private logs. \\
     \rowcolor{lightbg}
-    Composition & 1,017 dialogues; pass 3: 694 yes / 323 no. & 10,600 Persuader turns; 41 strategies in 11 categories; mean 1.68 labels per turn. & 700 dialogues: 500 canonical, 200 stance reversals; 338 yes / 362 no. \\
-    Collection & P4G from ConvoKit; three labelling passes by five students. & Claude~5 Sonnet agent, 200-turn batches, first-batch human sign-off per run. & Drafted by Qwen2.5, paraphrased by Gemini, audited in full by the team. \\
+    Composition & 1,017 dialogues; third pass: 694 yes / 323 no. & 10,600 Persuader turns; 41 strategies in 11 categories; mean 1.68 labels per turn. & 700 dialogues: 500 canonical, 200 stance reversals; 338 yes / 362 no. \\
+    Collection & P4G from ConvoKit; three labelling passes by five students. & Claude~5 Sonnet agent, 200-turn batches, four runs (one per member), first-batch sign-off and cross-check by the team. & Drafted by Qwen2.5, paraphrased by Gemini, audited in full by the team. \\
     \rowcolor{lightbg}
     Personal data & P4G has anonymised crowd-worker text; no Bangladeshi users. & Same source. & None; all synthetic, names invented. \\
-    Known issues & Reliability measured only as one annotator's test-retest (92.21\%). & LLM labels; label density differs about two-fold between runs; ceiling $\approx 0.79$. & Synthetic; much of the signal sits in the closing turn. \\
+    Known issues & Reliability measured only as raw two-pass agreement (92.21\% on 154 dialogues); no chance-corrected statistic. & LLM labels; label density differs about two-fold between runs; ceiling $\approx 0.79$. & Synthetic; much of the signal sits in the closing turn. \\
     \rowcolor{lightbg}
-    Distribution & Project repository; P4G terms (Apache-2.0) apply. & Project repository \pending{licence}. & Project repository \pending{licence}. \\
-    Maintenance & \multicolumn{3}{l}{No maintainer named after the course (\Cref{sec:commercialisation}).} \\
+    Distribution & Project repository, Apache-2.0; P4G terms (Apache-2.0) apply to the dialogue text. & Project repository, Apache-2.0. & Project repository, Apache-2.0. \\
+    Maintenance & \multicolumn{3}{l}{Havn maintained by Nawriz Ahmed Turjo until one month after the final presentation (\Cref{sec:commercialisation}).} \\
     \bottomrule
   \end{tabularx}
 \end{table}

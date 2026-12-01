@@ -106,7 +106,7 @@
 
 % ================= 4 evaluation, one box per stream ================================
 \node[evl=XatBord, text width=2.95cm, minimum height=2.9cm] (eA) at (14.6,-2.45)
-  {\textbf{\color{XatBord}4a}\enspace\textbf{Intention benchmark}\\[3pt]\scriptsize Macro-F1, 153 test dialogues\\[1pt] pass 2 and pass 3 labels\\[1pt] v13-Solo baseline\\[2pt] \textbf{best 0.862}};
+  {\textbf{\color{XatBord}4a}\enspace\textbf{Intention benchmark}\\[3pt]\scriptsize Macro-F1, 153 test dialogues\\[1pt] second- and third-pass labels\\[1pt] v13-Solo baseline\\[2pt] \textbf{best 0.862}};
 \node[evl=AmbBord, text width=2.95cm, minimum height=4.6cm] (eB) at (14.6,-7.3)
   {\textbf{\color{AmbBord}4b}\enspace\textbf{Strategy benchmark}\\[3pt]\scriptsize micro- and macro-F1, 11 categories\\[1pt] held-out turns, split by dialogue\\[1pt] against the 0.79 annotation ceiling\\[1pt] cluster-bootstrap 95\% CI\\[2pt] \textbf{0.695 micro, 0.560 macro}};
 \node[evl=DecBord, text width=2.95cm, minimum height=2.9cm] (eC) at (14.6,-12.05)
@@ -127,7 +127,7 @@
 \node[neu, draw=Slate, text width=3.1cm, minimum height=1.9cm] (hv2) at (6.25,-16.75)
   {\textbf{FastAPI on Modal}\\[2pt]\scriptsize one CPU container\\ 2 vCPU, 4 GiB\\ REST + WebSocket};
 \node[neu, draw=Slate, text width=3.7cm, minimum height=1.9cm] (hv3) at (10.45,-16.75)
-  {\textbf{Served checkpoints (CPU)}\\[2pt]\scriptsize Antiphony, pass-2 labels (3a)\\ Antiphony, buyer-seller (3c)\\ RoBERTa category head (3b)};
+  {\textbf{Served checkpoints (CPU)}\\[2pt]\scriptsize Antiphony, second-pass labels (3a)\\ Antiphony, buyer-seller (3c)\\ RoBERTa category head (3b)};
 \node[neu, draw=Slate, text width=2.5cm, minimum height=1.9cm] (hv4) at (14.6,-16.75)
   {\textbf{Supabase Postgres}\\[2pt]\scriptsize accounts, messages, scores (Tokyo)};
 \draw[flow] (hv1) -- (hv2);

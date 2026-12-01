@@ -9,7 +9,7 @@
 
 The project ran over the June--September 2026 term (20 June to 30 September 2026). Technical work was completed by 16 September, and the remaining two weeks went to documentation, the poster, and the public demonstration. The work followed an iterative research and development cycle in seven phases, some of which overlapped:
 \begin{enumerate}
-  \item \textbf{Phase 1: Problem Conception and Literature Review} (20 June -- 5 July). Took the initial problem direction from Pathao Ltd., reviewed the persuasion and dialogue-modeling literature and the P4G corpus, and defined the two core tasks: commitment prediction and strategy classification.
+  \item \textbf{Phase 1: Problem Conception and Literature Review} (20 June -- 5 July). Started from the problem Pathao Ltd.\ had described in informal meetings before the term (\Cref{sec:market}), reviewed the persuasion and dialogue-modeling literature and the P4G corpus, and defined the two core tasks: commitment prediction and strategy classification.
   \item \textbf{Phase 2: Intention Ground-Truth Curation} (6 July -- 19 July). Ran the five-way pilot annotation and the per-annotator drift check, then manually annotated all 1,017 P4G dialogues for the binary decision and the commitment modifier (first pass).
   \item \textbf{Phase 3: Intention Model Exploration} (20 July -- 16 August). Built and evaluated versions v1 to v12: flat baselines, the metric and augmentation fixes, the hierarchical dialogue transformer, back-translation, ensembling, last-turn gating, and specialist routing.
   \item \textbf{Phase 4: Strategy Taxonomy and Multi-Label Annotation} (27 July -- 23 August, in parallel with Phase 3). Defined the 11-category, 41-strategy taxonomy and its decision rules, built the contextual batching and validation pipeline, and annotated all $10{,}600$ Persuader turns.
@@ -32,11 +32,11 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     ]{2026-06-20}{2026-09-30}
     \gantttitlecalendar{month=name} \\
     \ganttbar{1. Conception \& Literature}{2026-06-20}{2026-07-05} \\
-    \ganttbar{2. Intention Curation (Pass 1)}{2026-07-06}{2026-07-19} \\
+    \ganttbar{2. Intention Curation (First Pass)}{2026-07-06}{2026-07-19} \\
     \ganttbar{3. Intention Models (v1--v12)}{2026-07-20}{2026-08-16} \\
     \ganttbar{4. Strategy Annotation}{2026-07-27}{2026-08-23} \\
     \ganttbar{5. Antiphony \& Benchmark}{2026-08-17}{2026-09-06} \\
-    \ganttbar{6. Pass 3 \& Final Experiments}{2026-09-07}{2026-09-16} \\
+    \ganttbar{6. Third Pass \& Final Experiments}{2026-09-07}{2026-09-16} \\
     \ganttbar{7. Report, Poster \& Demo}{2026-09-17}{2026-09-30} \\
     \ganttbar{7b. Havn web apps}{2026-09-20}{2026-09-25} \\
     \ganttmilestone{Showcase}{2026-09-26}
@@ -45,7 +45,7 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
   \label{fig:gantt}
 \end{figure}
 
-\paragraph{Task assignment.} \Cref{tab:phase-owners} assigns each phase to the members whose work it was, following the contribution record in \Cref{sec:participation}. Much of the training ran in Kaggle notebooks shared between members and was pushed to GitHub by whoever collected the results, so commit history does not show authorship and we did not use it here. \pending{team to confirm the mapping of each member's work to the phases}.
+\paragraph{Task assignment.} \Cref{tab:phase-owners} assigns each phase to the members whose work it was, following the contribution record in \Cref{sec:participation}. Much of the training ran in Kaggle notebooks shared between members and was pushed to GitHub by whoever collected the results, so commit history does not show authorship and we did not use it here.
 
 \begin{table}[htbp]
   \centering
@@ -58,32 +58,33 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     \midrule
     1. Conception and literature & All five \\
     \rowcolor{lightbg}
-    2. Intention curation (pass 1) & All five: pilot calibration and about 200 dialogues each \\
-    3. Intention models v1--v12 & Arnob Biswas (evaluation harness, baselines, significance testing); Nawriz Ahmed Turjo (dataset structuring, token-safe augmentation, back-translation) \pending{other members' parts} \\
+    2. Intention curation (first pass) & All five: pilot calibration and about 200 dialogues each; each partition relabelled and cross-checked by another member \\
+    3. Intention models v1--v12 & Arnob Biswas (evaluation harness, baselines, significance testing); Nawriz Ahmed Turjo (dataset structuring, token-safe augmentation, back-translation) \\
     \rowcolor{lightbg}
-    4. Strategy taxonomy and annotation & Monjur Hossain Khan (annotation auditing) \pending{member(s) who ran the Claude annotation sessions} \\
-    5. Antiphony, benchmark, strategy ensembles & Abhishek Roy (Antiphony architecture, losses); Shams Hossain Simanto (synthetic generation pipeline, humanization); Abhishek Roy and Monjur Hossain Khan (multi-task strategy models and decision-combiner ensembles) \\
+    4. Strategy taxonomy and annotation & Shams Hossain Simanto, Monjur Hossain Khan, Nawriz Ahmed Turjo and Abhishek Roy (one Claude annotation run each, cross-checked by the others; \Cref{sec:strategy-annotation}); Monjur Hossain Khan (annotation auditing); Monjur Hossain Khan and Arnob Biswas (strategy and category classifiers) \\
+    5. Antiphony and strategy ensembles & Abhishek Roy (Antiphony architecture, losses); Monjur Hossain Khan and Arnob Biswas (multi-task strategy models, losses and decision-combiner ensembles) \\
     \rowcolor{lightbg}
-    6. Pass 3 and final experiments & Nawriz Ahmed Turjo (deterministic remapping); Monjur Hossain Khan (adversarial stress tests, skew and left-truncation robustness); Arnob Biswas (cross-model validation) \\
-    7. Report, poster, leaflet & Shams Hossain Simanto (EDA and publication figures) \pending{report, poster and leaflet owners} \\
+    5b. E-commerce benchmark & Abhishek Roy and Shams Hossain Simanto (data generation pipeline, humanization); Abhishek Roy (model testing: input ablations and reversal arms); all five (manual audit of the 700 dialogues) \\
+    6. Third pass and final experiments & Nawriz Ahmed Turjo (deterministic remapping); Monjur Hossain Khan (adversarial stress tests, skew and left-truncation robustness); Arnob Biswas (cross-model validation) \\
     \rowcolor{lightbg}
+    7. Report, poster, leaflet, presentation & Shams Hossain Simanto, Abhishek Roy and Arnob Biswas (report); Shams Hossain Simanto (EDA and publication figures); Nawriz Ahmed Turjo and Monjur Hossain Khan (poster); Abhishek Roy (leaflet); all five (presentation) \\
     7b. Havn web apps & Nawriz Ahmed Turjo \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\paragraph{Plan versus actual.} The earliest written plan is the industry update we sent to Pathao on 6 August 2026 \cite{group10pathao2026}. It scoped a five-week project on intention only: finish manual labelling of the remaining four partitions (week 2), train a two-head binary-plus-modifier classifier (weeks 3--4), and compare the corrected labels with the corpus's donation field before writing up (week 5). \Cref{tab:plan-actual} compares that plan with what happened.
+\paragraph{Plan versus actual.} The earliest written plan is the progress update we submitted to our supervisor on 6 August 2026 \cite{group10update2026}. Its forward plan covered intention only: train a two-head binary-plus-modifier classifier, compare the corrected labels with the corpus's donation field, and write up in the fifth week (about 10 September). \Cref{tab:plan-actual} compares that plan with what happened.
 
 \begin{table}[htbp]
   \centering
   \footnotesize
-  \caption{Original plan (6 August update) against actual progress}
+  \caption{Original plan (6 August progress update) against actual progress}
   \label{tab:plan-actual}
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} X}
     \toprule
     \textbf{Planned} & \textbf{Actual} & \textbf{Reason for the difference} \\
     \midrule
-    Label 1,000 dialogues with binary label and modifier & Labelled 1,017, then relabelled twice (passes 2 and 3) & Supervisor dropped the modifier; the strict pass-3 definition was added to remove hedged ``yes'' labels. \\
+    Binary label plus modifier as the intention target & Modifier dropped in the second pass; strict relabelling in the third pass & Supervisor dropped the modifier; the strict third-pass definition was added to remove hedged ``yes'' labels. \\
     \rowcolor{lightbg}
     Two-head classifier on a flat encoder & 14 intention architectures, ending with Antiphony & Flat encoders capped at $\approx 0.70$ Macro-F1; truncation forced the hierarchical redesign. \\
     Compare corrected labels with the donation field & Done qualitatively (\Cref{sec:intention-annotation}); no full-corpus disagreement count reported & Time went to the added work streams below. \\
@@ -92,11 +93,10 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     Not planned & 700-dialogue commerce benchmark and ablations & Added to test transfer to the Pathao use case without real chat logs. \\
     \rowcolor{lightbg}
     Not planned & Havn web apps & Added for the showcase demonstration. \\
-    Report in week 5 (about 10 September) & Model work to 16 Sept, report and apps to 30 Sept & Scope grew; the schedule slipped by about three weeks. \\
+    Report in week 5 (about 10 September) & Model work to 16 Sept, report and apps to 30 Sept & Scope grew; the write-up finished about three weeks after the update's target, within the course deadline. \\
     \bottomrule
   \end{tabularx}
 \end{table}
-\pending{team to reconcile dates: the 6 August update reports 204 of about 1,000 dialogues labelled, while \Cref{fig:gantt} shows Phase 2 ending on 19 July}.
 
 \Cref{tab:risk-matrix} lists the risks identified during system development and the mitigations we applied.
 
@@ -118,7 +118,7 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
     Tokenizer Truncation Artifacts & Evaluation Validity & Med & High & Conducted forensic token length audits; converted default right-truncation to left-truncation. \\
     \rowcolor{lightbg}
     Havn cold start or preemption during the live demo & Operations & High & Med & Warm the API with \texttt{/api/health} a minute before demonstrating; seeded each persuader demo account with six already-scored conversations, so the panel shows results even before live scoring starts. One preemption still happened. \\
-    Scope growth beyond the August plan & Schedule & High & Med & Not mitigated in time; report and apps slipped about three weeks (\Cref{tab:plan-actual}). \\
+    Scope growth beyond the August plan & Schedule & High & Med & Gave each work stream an owner and ran streams in parallel (\Cref{tab:phase-owners}); the write-up still moved about three weeks past the August target but finished within the course deadline (\Cref{tab:plan-actual}). \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -126,7 +126,7 @@ The project ran over the June--September 2026 term (20 June to 30 September 2026
 \subsection{Budgeting and Resource Identification}
 \label{sec:budget}
 
-The project received no funding. Earlier drafts called it a zero-budget project; that was not accurate, because the strategy annotation used a paid Claude subscription. \Cref{tab:budget} lists every resource with its cash cost and, where it was free, what it would have cost at list price. Amounts are in US dollars.
+The project received no funding. Earlier drafts called it a zero-budget project; that was not accurate, because the strategy annotation used a paid Claude subscription. \Cref{tab:budget} lists every resource with its cash cost and, where it was free, what it would have cost at list price. Amounts are in US dollars; taka are converted at Tk~120 per US\$.
 
 \begin{table}[htbp]
   \centering
@@ -139,26 +139,26 @@ The project received no funding. Earlier drafts called it a zero-budget project;
     \midrule
     Kaggle T4 GPU & $\approx 61$ logged GPU-hours (\Cref{tab:carbon-footprint}), plus Qwen2.5 drafting runs & 0 & not priced \\
     \rowcolor{lightbg}
-    Claude~5 Sonnet (strategy annotation) & Interactive agent session; $\approx 1.6$M tokens in, $\approx 1.6$M out per pass (\Cref{sec:feasibility}) & \pending{subscription plan $\times$ months} & 20--60 \\
-    Gemini API, \texttt{gemini-3.5-flash-lite} & Paraphrasing and labelling of 700 dialogues, free tier & 0 & \pending{token count} \\
+    Claude~5 Sonnet (strategy annotation) & Claude Pro subscription, about 23 a month for three months, shared by the members; $\approx 1.6$M tokens in, $\approx 1.6$M out per pass (\Cref{sec:feasibility}) & $\approx 69$ & 20--60 \\
+    Gemini API, \texttt{gemini-3.5-flash-lite} & Paraphrasing and labelling of 700 dialogues, Google AI Studio free tier & 0 & not recorded \\
     \rowcolor{lightbg}
     Open-source software and checkpoints & PyTorch, Transformers, scikit-learn, XGBoost, OPUS-MT, Qwen2.5, encoders & 0 & 0 \\
-    Modal (Havn API and models) & 2 vCPU, 4\,GiB, scale-to-zero; $\approx 0.13$ per active hour, inside the 30 monthly free credit & \pending{amount billed, expected 0} & $\approx 0.13$/h; 92/month if always on \\
+    Modal (Havn API and models) & 2 vCPU, 4\,GiB, scale-to-zero; $\approx 0.13$ per active hour, inside the 5 monthly free credit on our account ($\approx 40$ active hours) & 0 & $\approx 0.13$/h; 92/month if always on \\
     \rowcolor{lightbg}
-    Vercel (two frontends) & Static hosting on \texttt{vercel.app} subdomains & \pending{confirm free plan} & 0 \\
-    Supabase Postgres & One project, Tokyo & \pending{confirm free plan} & 0 \\
+    Vercel (two frontends) & Static hosting on \texttt{vercel.app} subdomains, free Hobby plan & 0 & 0 \\
+    Supabase Postgres & One project, Tokyo, Free plan & 0 & 0 \\
     \rowcolor{lightbg}
-    Claude (poster, leaflet, Havn UI mockups) & Design assistance & \pending{same subscription or separate} & -- \\
-    Poster and leaflet printing & Showcase, 26 Sept & \pending{amount} & -- \\
+    Claude (poster, leaflet, Havn UI mockups) & Design assistance, on the same Pro subscription & 0 (included above) & -- \\
+    Poster and leaflet printing & Showcase, 26 Sept; Tk~2,500 & $\approx 21$ & -- \\
     \rowcolor{lightbg}
-    Student time & Five students, 20 June -- 30 Sept & 0 (unpaid) & \pending{hours, if logged} \\
+    Student time & Five students, 20 June -- 30 Sept; about 3--4 days a week at 5--6 hours a day each (estimate, not logged) & 0 (unpaid) & $\approx 1{,}100$--$1{,}750$ person-hours \\
     \midrule
-    \textbf{Total cash} & & \textbf{\pending{sum of the rows above}} & \\
+    \textbf{Total cash} & & \textbf{$\approx 90$} & \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Two resources missing from earlier drafts are now in the table: the Claude annotation and the Havn hosting. The research could not have been done for zero cash without the free GPU tier; at list prices, the cost that matters most is the annotation, which a paid human annotator would have made far larger (about 350 person-hours, \Cref{sec:feasibility}).
+The total cash outlay was about US\$90 (the Claude subscription and the printing), paid by the members themselves. Two resources missing from earlier drafts are now in the table: the Claude annotation and the Havn hosting. The research could not have been done for zero cash without the free GPU tier; at list prices, the cost that matters most is the annotation, which a paid human annotator would have made far larger (about 350 person-hours, \Cref{sec:feasibility}).
 
 \subsection{Economic Analysis and Financial Prospecting}
 \label{sec:economics}
@@ -187,7 +187,7 @@ Earlier drafts claimed that sellers spend 60\% of their day on chats that never 
 
 At full load our model is about 40 times cheaper per score. At low load the comparison reverses: a container kept warm for one score an hour costs US\$0.126 for that score. Scale-to-zero avoids that idle cost but brings the 35--65\,s cold start.
 
-\paragraph{Revenue model (scenario).} One plausible model is a monthly subscription for page sellers who use a shared inbox with the intent panel. We assume a price of Tk~500 (about US\$4 at Tk~120 per US\$) per seller per month. We have no willingness-to-pay data; the price is an assumption to test, not a finding. Monthly costs: one always-warm container at US\$92 (enough for a few hundred low-volume sellers, since one container scores about 2,400 messages an hour), database and frontend hosting on paid tiers at about US\$45 \pending{check current Supabase and Vercel paid-tier prices}, and a part-time maintainer at Tk~40,000 (about US\$330). Total: about US\$470 per month.
+\paragraph{Revenue model (scenario).} One plausible model is a monthly subscription for page sellers who use a shared inbox with the intent panel. We assume a price of Tk~500 (about US\$4 at Tk~120 per US\$) per seller per month. We have no willingness-to-pay data; the price is an assumption to test, not a finding. Monthly costs: one always-warm container at US\$92 (enough for a few hundred low-volume sellers, since one container scores about 2,400 messages an hour), database and frontend hosting on paid tiers at about US\$45 (an estimate), and a part-time maintainer at Tk~40,000 (about US\$330). Total: about US\$470 per month.
 
 \paragraph{Break-even and return.} Break-even is $470 / 4 \approx 118$ paying sellers. With 1,000 sellers, monthly revenue is US\$4,000 against costs of about US\$800 (more containers and a full-time maintainer would be needed well before that), a margin of about 80\% before marketing and sales. The development investment to date is unpaid student time plus the small cash items in \Cref{tab:budget}, so return on cash invested is not a useful measure; the real cost of reaching a product is the work listed in \Cref{sec:commercialisation}, chiefly Bangla support and a consented pilot. The scenario rests on three untested assumptions: sellers will pay Tk~500, the model works on real Banglish chats, and the score changes how sellers spend their time. The acceptance test proposed in \Cref{sec:acceptance} is the cheapest way to test the third.
 
@@ -196,16 +196,16 @@ At full load our model is about 40 times cheaper per score. At low load the comp
 \subsection{Sustainability in Business and Commercialisation}
 \label{sec:commercialisation}
 
-There is no commercial agreement. Pathao suggested the problem but has not committed to a pilot, and no other partner is involved. The concrete path we propose with Pathao is:
+There is no commercial agreement. Pathao described the problem in informal meetings before the project began (\Cref{sec:market}), but there has been no contact since: Pathao did not ask for results, we shared none, and Pathao has not committed to a pilot. No other partner is involved. Reviewers at the showcase suggested approaching Pathao again (\Cref{sec:acceptance}). The concrete path we propose with Pathao is:
 \begin{enumerate}
-  \item Send Pathao the final report, the Havn links and the model card (\Cref{app:modelcard}) \pending{owner and date}.
+  \item Approach Pathao again with the final report, the Havn links and the model card (\Cref{app:modelcard}).
   \item Propose a pilot with five to ten Pathao Courier merchants who agree to share chat logs. Buyers would be told their chats are analysed, and the logs anonymised before use, as the Personal Data Protection Act 2026 requires (\Cref{sec:standards}).
   \item Retrain on those logs, adding Bangla and Banglish, and run the acceptance test of \Cref{sec:acceptance}.
   \item If the pilot shows that sellers act on the score, offer the model as a feature of the Pathao merchant panel, which already shows delivery-success history \cite{futurestartup2019pathao}, running on Pathao's own servers as Pathao asked.
 \end{enumerate}
-If Pathao declines, the fallback is to keep the code open: Havn is released under Apache-2.0, so another platform or a student team can pick it up.
+If Pathao declines, the fallback is to keep the work open: Havn and the research repository are released under Apache-2.0 (\Cref{sec:ip}), so another platform or a student team can pick them up. The showcase reviewers also suggested two other routes: packaging the scorer as a browser extension or plugin that works inside the chat tools sellers already use, and developing it into an industry-grade product through a startup of our own. Both need the same groundwork as the Pathao route: Bangla support, consent handling and a pilot with real sellers.
 
-\textbf{Maintainer after the course.} No one has agreed to maintain the system after the course. Nawriz Ahmed Turjo holds the hosting accounts (\Cref{sec:deployment}). \pending{team to name a maintainer and a period, or state the date the demonstration will be shut down}. Keeping it running needs: retraining as slang and product mixes change; a feedback loop in which sellers flag wrong scores; a CI pipeline (\Cref{sec:implementation}); and the privacy fixes listed in \Cref{sec:standards}.
+\textbf{Maintainer after the course.} Nawriz Ahmed Turjo, who holds the hosting accounts (\Cref{sec:deployment}), will maintain the demonstration for one month after the project's final presentation and then shut it down (\Cref{sec:retirement}). No one will maintain it after that. Keeping it running longer would need: retraining as slang and product mixes change; a feedback loop in which sellers flag wrong scores; a CI pipeline (\Cref{sec:implementation}); and the privacy fixes listed in \Cref{sec:standards}.
 
 \section{Individual and Teamwork}
 \label{sec:team}
@@ -217,23 +217,22 @@ The capstone project was executed by five undergraduate students in the Departme
 
 The project repository and research chronicle record the following contributions:
 \begin{itemize}
-  \item \textbf{Dataset Annotation and Ground Truth Curation:} All five team members took part in the five-way pilot calibration, and each independently hand-annotated approximately 200 dialogues to build the primary 1,017-dialogue P4G ground-truth corpus. The lead annotator double-passed 154 dialogues for the test-retest check \pending{name}, and team members ran the terminal stance verification of the 81 rechecked dialogues.
-  \item \textbf{Strategy Annotation:} A Claude~5 Sonnet agent labelled the $10{,}600$ Persuader turns in four runs (Segments 1--4, \Cref{sec:strategy-annotation}), each approved after its first batch by a team member \pending{name the member(s) who drove and signed off each run}. An automated validation script checked the category hierarchy and the six-label ceiling on every batch.
-  \item \textbf{Synthetic E-Commerce Benchmark Audit:} All team members took part in the 100\% manual verification of the 700 synthetic negotiation dialogues, checking conversational consistency, correcting label drift, and validating reversal turn markers.
+  \item \textbf{Dataset Annotation and Ground Truth Curation:} All five team members took part in the five-way pilot calibration, and each independently hand-annotated approximately 200 dialogues to build the primary 1,017-dialogue P4G ground-truth corpus. When the supervisor asked for more robust labels, the partitions were labelled a second time and each member's part was cross-checked by another member; the $92.21\%$ two-pass agreement on a 154-dialogue check slice comes from this step (\Cref{sec:intention-annotation}). Team members ran the terminal stance verification of the 81 rechecked dialogues.
+  \item \textbf{Strategy Annotation:} A Claude~5 Sonnet agent labelled the $10{,}600$ Persuader turns in four runs, one per member (\Cref{sec:strategy-annotation}): Shams Hossain Simanto (turns 1--2,000), Monjur Hossain Khan (2,001--4,000 and 6,001--7,000), Nawriz Ahmed Turjo (4,001--6,000) and Abhishek Roy (7,001--10,600). Each member approved their run after its first batch, then validated their own segment and cross-checked the others'. An automated validation script checked the category hierarchy and the six-label ceiling on every batch.
+  \item \textbf{Synthetic E-Commerce Benchmark:} Abhishek Roy and Shams Hossain Simanto generated the 700 negotiation dialogues, and Abhishek Roy ran the model tests on them (input ablations and the reversal arms). All team members took part in the 100\% manual verification of the dialogues, checking conversational consistency, correcting label drift, and validating reversal turn markers.
   \item \textbf{Functional Engineering and Module Allocations:}
     \begin{itemize}
-      \item \textbf{Arnob Biswas:} Directed the empirical evaluation harness, baseline benchmarking across sequence-level and hierarchical transformer variants, statistical significance testing, and cross-model performance validation.
-      \item \textbf{Nawriz Ahmed Turjo:} Supervised dataset structuring, deterministic remapping pipelines, token-safe augmentation algorithms (regex normalization, back-translation), and benchmark harness engineering.
-      \item \textbf{Abhishek Roy:} Spearheaded the core dual-stream Antiphony cross-attention architecture, multi-task strategy modeling, loss formulation (CB-Focal, SupCon, and asymmetric losses), and calibrated decision-combiner ensembles.
-      \item \textbf{Monjur Hossain Khan:} Coordinated cross-domain adversarial stress-testing, robustness benchmarking under temporal skew and left-truncation, and quality assurance auditing, alongside strategy annotation auditing, multi-task strategy modeling, loss formulation, and calibrated decision-combiner ensembles.
-      \item \textbf{Shams Hossain Simanto:} Designed the three-stage synthetic e-commerce dialogue generation pipeline, conversational humanization and micro-jitter modules, exploratory data analysis scripts, and publication visualization generation.
+      \item \textbf{Arnob Biswas:} Directed the empirical evaluation harness, baseline benchmarking across sequence-level and hierarchical transformer variants, statistical significance testing, and cross-model performance validation; with Monjur Hossain Khan, built the multi-task strategy and category models, their losses and the decision-combiner ensembles.
+      \item \textbf{Nawriz Ahmed Turjo:} Supervised dataset structuring, deterministic remapping pipelines, token-safe augmentation algorithms (regex normalization, back-translation), and benchmark harness engineering; ran strategy annotation Segment~3.
+      \item \textbf{Abhishek Roy:} Led the team. Designed the core dual-stream Antiphony cross-attention architecture and its loss formulation (CB-Focal and SupCon losses); ran strategy annotation Segment~4; co-designed the synthetic e-commerce data generation with Shams Hossain Simanto and ran the model testing on the benchmark.
+      \item \textbf{Monjur Hossain Khan:} With Arnob Biswas, built the multi-task strategy and category models (v17, v18), the asymmetric loss, the 19-member model pool, the XGBoost stacker search and the calibrated power-mean blend. Also coordinated cross-domain adversarial stress-testing, robustness benchmarking under temporal skew and left-truncation, and quality assurance auditing, including strategy annotation auditing; ran strategy annotation Segment~2.
+      \item \textbf{Shams Hossain Simanto:} Designed the three-stage synthetic e-commerce dialogue generation pipeline with Abhishek Roy, the conversational humanization and micro-jitter modules, the exploratory data analysis scripts, and the publication visualizations; ran strategy annotation Segment~1.
     \end{itemize}
   \item \textbf{Havn Web Applications:} Nawriz Ahmed Turjo designed, built, tested and deployed both apps (frontends, FastAPI backend, model integration, Modal, Vercel and Supabase deployment) between 20 and 25 September 2026.
+  \item \textbf{Documentation and Dissemination:} Shams Hossain Simanto, Abhishek Roy and Arnob Biswas wrote the report; Nawriz Ahmed Turjo and Monjur Hossain Khan made the poster; Abhishek Roy made the leaflet; all five prepared and gave the presentation.
 \end{itemize}
 
-Multi-task strategy modeling, loss formulation and the decision-combiner ensembles appear under both Abhishek and Monjur. \pending{team to state which parts each of the two did (e.g.\ which ensemble members, the XGBoost stacker search, the blend), so the two entries no longer overlap}.
-
-\paragraph{Participation in decisions and timeliness.} \Cref{tab:decisions} records the main project decisions and who took part. \pending{team to fill in who took part in each decision and whether each member delivered their parts on the agreed dates}.
+\paragraph{Participation in decisions and timeliness.} \Cref{tab:decisions} records the main project decisions and who proposed each. Proposals were discussed in the weekly meetings (\Cref{sec:collaboration}) and adopted by the team. Every member delivered their parts within the course deadline; all five kept the project as their top priority despite a heavy final-year term.
 
 \begin{table}[htbp]
   \centering
@@ -242,17 +241,17 @@ Multi-task strategy modeling, loss formulation and the decision-combiner ensembl
   \label{tab:decisions}
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} X}
     \toprule
-    \textbf{Decision} & \textbf{When} & \textbf{Who decided, who took part} \\
+    \textbf{Decision} & \textbf{When} & \textbf{Who proposed it, how it was adopted} \\
     \midrule
-    Pursue commitment prediction on P4G after the Pathao meetings & June 2026 & \pending{} \\
+    Pursue commitment prediction on P4G after the Pathao meetings & June 2026 & Proposed by Abhishek Roy; adopted by the team \\
     \rowcolor{lightbg}
-    Drop the modifier task (pass 2) & August 2026 & Supervisor directive; team carried it out \\
-    Strict unconditional definition (pass 3) & September 2026 & \pending{} \\
+    Drop the modifier task (second pass) & August 2026 & Supervisor directive; team carried it out \\
+    Strict unconditional definition (third pass) & September 2026 & Proposed by Arnob Biswas after the supervisor asked for a tighter definition; adopted by the team \\
     \rowcolor{lightbg}
-    Use an LLM agent for strategy labels & July 2026 & \pending{} \\
-    Ship the power-mean blend over XGBoost & September 2026 & \pending{} \\
+    Use an LLM agent for strategy labels & July 2026 & Proposed by Shams Hossain Simanto; adopted by the team \\
+    Ship the power-mean blend over XGBoost & September 2026 & Proposed by Monjur Hossain Khan; adopted by the team \\
     \rowcolor{lightbg}
-    Build Havn for the showcase & September 2026 & \pending{} \\
+    Build Havn for the showcase & September 2026 & Proposed by Nawriz Ahmed Turjo; adopted by the team \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -260,7 +259,7 @@ Multi-task strategy modeling, loss formulation and the decision-combiner ensembl
 \subsection{Collaboration and Conflict Resolution}
 \label{sec:collaboration}
 
-The team collaborated through shared cloud repositories, standard Jupyter notebook conventions, and bi-weekly sync meetings. When problems or disagreements arose, such as an early training run that collapsed or disputed labels on borderline dialogues, the team resolved them by checking the evidence rather than by opinion:
+The team collaborated through shared cloud repositories, standard Jupyter notebook conventions, and in-person meetings every Wednesday, which alternated weekly between a working meeting and a progress presentation. When problems or disagreements arose, such as an early training run that collapsed or disputed labels on borderline dialogues, the team resolved them by checking the evidence rather than by opinion:
 \begin{itemize}
   \item \textit{Diagnosing the Training Collapse:} When the augmented flat baseline (with EDA augmentation and inverse-frequency class weights) collapsed to predicting \texttt{yes} for every dialogue, the team audited the training logs instead of discarding the run. The audit found two concrete bugs: checkpoints were being selected by the F1 score of the \texttt{yes} class alone, which rewards a model that always answers \texttt{yes}, and the raw inverse-frequency weight on the 13-example \texttt{conditional} class caused unstable gradient spikes. Both were fixed in the next version by selecting on true Macro-F1 and switching to Class-Balanced Focal Loss.
   \item \textit{Consensus Labeling:} Disagreements on ambiguous commitment dialogues were resolved by re-reading them together as a panel and then setting unambiguous rules (e.g., classifying all temporal deferrals as \texttt{no}).
@@ -269,11 +268,11 @@ The team collaborated through shared cloud repositories, standard Jupyter notebo
 \subsection{Leadership and Direction}
 \label{sec:leadership}
 
-\pending{team to name the team lead, or state that there was none and how direction was set instead}. Each work stream had members responsible for it (\Cref{tab:phase-owners}), and they set the technical direction within that stream. The supervisor, \SupervisorName, set direction at two points: dropping the modifier task and tightening the commitment definition. After that directive the team stopped the multi-task branches and refactored the evaluation harness within 72 hours.
+Abhishek Roy led the team, keeping the overall plan and coordinating the work streams. Each work stream had members responsible for it (\Cref{tab:phase-owners}), and they set the technical direction within that stream. The supervisor, \SupervisorName, set direction at two points: dropping the modifier task and tightening the commitment definition. After that directive the team stopped the multi-task branches and refactored the evaluation harness within 72 hours.
 
-\paragraph{How members were heard.} Disagreements were settled by evidence (\Cref{sec:collaboration}): a disputed label was re-read by the panel, and a disputed model choice was settled by a run. Decisions were discussed in the bi-weekly sync meetings. \pending{team to give one example where a member's objection changed a decision}.
+\paragraph{How members were heard.} Disagreements were settled by evidence (\Cref{sec:collaboration}): a disputed label was re-read by the panel, and a disputed model choice was settled by a run. Decisions were discussed in the weekly Wednesday meetings. One objection changed the modelling plan early on. The team first planned to fine-tune a single BERT model for the intention task. Nawriz Ahmed Turjo objected that committing to one encoder would leave nothing to compare against, and argued for building on the Hugging Face Transformers library so that several pre-trained transformer encoders could be swapped in and tested. The team agreed, and the harness was built around interchangeable backbones, which made the backbone comparisons in Chapter~5 possible.
 
-\paragraph{Motivation.} \pending{team to describe how members were kept motivated, e.g.\ stream ownership or the fixed showcase date of 26 September}.
+\paragraph{Motivation.} All five of us saw the capstone as an important step in our careers: a substantial project, drawn from an industry problem, that would show what we could do and open doors to future work with industry. That shared view kept the project our first priority through a demanding final-year term.
 
 \subsection{Multidisciplinary Engagement}
 \label{sec:multidisciplinary}
@@ -291,15 +290,15 @@ All five members are computer science students. The project needed knowledge fro
     \midrule
     Social psychology of persuasion & Built the taxonomy from Cialdini \cite{cialdini2001influence}, compliance-gaining studies \cite{freedman1966compliance,cialdini1975reciprocal} and Petrova et al.\ \cite{petrova2026revisiting}; the Removal Test came from reading these definitions closely. & No psychologist reviewed the taxonomy or the labels. \\
     \rowcolor{lightbg}
-    Linguistics and pragmatics & The pass-3 definition of commitment rests on how hedges, deferrals and conditionals work in speech (\Cref{sec:intention-annotation}). & Built from the literature and our own reading, without a linguist. \\
-    Business and e-commerce operations & The problem came from Pathao Ltd.\ (\Cref{sec:market}); buyer archetypes and merchant personas for the benchmark reflect Bangladeshi chat commerce. & Two informal meetings at the start; no merchant, buyer or Pathao staff member reviewed the benchmark or used Havn. \\
+    Linguistics and pragmatics & The third-pass definition of commitment rests on how hedges, deferrals and conditionals work in speech (\Cref{sec:intention-annotation}). & Built from the literature and our own reading, without a linguist. \\
+    Business and e-commerce operations & The problem came from Pathao Ltd.\ (\Cref{sec:market}); buyer archetypes and merchant personas for the benchmark reflect Bangladeshi chat commerce. & Three informal meetings with Pathao before the project began; no merchant, buyer or Pathao staff member reviewed the benchmark or used Havn. \\
     \rowcolor{lightbg}
     Law and ethics & Read Bangladesh's data protection law, the ACM and IEEE codes and the NIST AI RMF (\Cref{sec:standards}). & No legal or ethics review; BUET's ethics process was not used because no human subjects were recruited. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-We did not engage domain experts, end users or other BUET departments after the initial Pathao meetings. The gaps in the right-hand column are the main limit on how far the results transfer to real use. \pending{team to add any further contact with Pathao, other departments or outside experts that took place}.
+After the initial Pathao meetings we had no further contact with Pathao, domain experts, end users or other BUET departments. The gaps in the right-hand column are the main limit on how far the results transfer to real use.
 
 \section{Impact on Society}
 \label{sec:society}
@@ -330,7 +329,7 @@ Like all persuasive technologies, computational persuasion models carry dual-use
 \subsection{Covert Scoring and Consent}
 Havn scores every donor and buyer message and shows the result only to the other side. The persuadee is not told, on sign-up or in the chat, that a model reads their messages. Earlier drafts presented this invisibility as a design strength. It protects the persuadee from seeing a label about themselves, but it also means they cannot object to being profiled. In a classroom demonstration with demo accounts the harm is small. In real use it would be covert profiling, and it conflicts with the consent rule above and with ACM~1.6.
 
-A deployment would need, at minimum: a notice at registration and in each chat that messages are analysed by AI for the other party; a way to opt out, with the conversation continuing unscored; a way to see and delete one's data; and a fixed retention period for scores. Whether to show persuadees their own score is a separate design question; we lean against it, since a visible score invites gaming, but the notice and the opt-out do not depend on that choice. \pending{team to decide whether to add a notice to the live demo now}.
+A deployment would need, at minimum: a notice at registration and in each chat that messages are analysed by AI for the other party; a way to opt out, with the conversation continuing unscored; a way to see and delete one's data; and a fixed retention period for scores. Whether to show persuadees their own score is a separate design question; we lean against it, since a visible score invites gaming, but the notice and the opt-out do not depend on that choice. We decided not to add the notice to the current demonstration, which runs on demo accounts and will be shut down one month after the final presentation (\Cref{sec:retirement}); the notice and the opt-out are conditions for any use beyond it.
 
 \section{Environmental Impact and Life Cycle Sustainability}
 \label{sec:sustainability}
@@ -351,7 +350,7 @@ Following current guidance on sustainable computing \cite{strubell2019energy,lac
     \midrule
     Intention Architecture Exploration (Stages 1--3) & 24.5 h & 1.715 kWh & 0.86 -- 1.20 kg \\
     \rowcolor{lightbg}
-    Antiphony Dual-Stream Development (Pass 2/3) & 16.0 h & 1.120 kWh & 0.56 -- 0.78 kg \\
+    Antiphony Dual-Stream Development (Second/Third Pass) & 16.0 h & 1.120 kWh & 0.56 -- 0.78 kg \\
     Strategy Multi-Task Ensembles \& Reruns & 12.0 h & 0.840 kWh & 0.42 -- 0.59 kg \\
     \rowcolor{lightbg}
     E-Commerce Adversarial Transfer \& Ablations & 8.5 h & 0.595 kWh & 0.30 -- 0.42 kg \\
@@ -372,7 +371,8 @@ Three hosted LLMs did part of the work: Claude~5 Sonnet for the strategy labels 
 Havn runs on one 2-vCPU container that scales to zero after 15 idle minutes, so it draws power only during use. Assuming about 10\,W per vCPU share, an active hour uses about 0.02\,kWh. At demonstration use of about 20 active hours a month that is 0.4\,kWh and 0.2--0.3\,kg CO$_2$e a month; an always-on container would use about 15\,kWh and 7--10\,kg CO$_2$e a month. The 10\,W figure is an assumption, since Modal does not report energy. The Vercel frontends and the Supabase database add small, unmeasured amounts.
 
 \subsection{Retirement of the System and Data}
-When the demonstration ends (\Cref{sec:deployment}), retirement means: deleting the Modal app and its volume of checkpoints, deleting the Supabase project with all registered accounts and messages, removing the two Vercel projects, and announcing the shutdown on the repository. The research artefacts (labels, benchmark, notebooks) stay in the repository; trained checkpoints should be archived once in a public model store instead of being kept on several services. No hardware was bought, so there is no equipment to dispose of. \pending{team to set the retirement date and the person who carries it out}.
+\label{sec:retirement}
+When the demonstration ends (\Cref{sec:deployment}), retirement means: deleting the Modal app and its volume of checkpoints, deleting the Supabase project with all registered accounts and messages, removing the two Vercel projects, and announcing the shutdown on the repository. The research artefacts (labels, benchmark, notebooks) stay in the repository; trained checkpoints should be archived once in a public model store instead of being kept on several services. No hardware was bought, so there is no equipment to dispose of. Nawriz Ahmed Turjo will carry out the retirement one month after the project's final presentation.
 
 \subsection{Mitigations}
 \begin{itemize}
@@ -401,7 +401,7 @@ When the demonstration ends (\Cref{sec:deployment}), retirement means: deleting 
     \midrule
     English only & Nothing in the models. The commerce benchmark uses local terms (``taka'', cash on delivery) but is still English. & Retrain with a multilingual encoder (BanglaBERT, XLM-R) on consented Bangla and Banglish chats; report accuracy per language. \\
     \rowcolor{lightbg}
-    Western giving norms in P4G & The pass-3 commitment rule is defined by what the persuadee says, not by cultural cues. & Re-check the 41-strategy taxonomy with Bangladeshi fundraisers; some categories (e.g.\ in-group appeal) may work differently. \\
+    Western giving norms in P4G & The third-pass commitment rule is defined by what the persuadee says, not by cultural cues. & Re-check the 41-strategy taxonomy with Bangladeshi fundraisers; some categories (e.g.\ in-group appeal) may work differently. \\
     Writing style & Not measured. & Test whether short, informal or non-native messages get systematically lower scores; a seller who trusts the score would then reply more slowly to those buyers. \\
     \rowcolor{lightbg}
     Accessibility of Havn & ARIA labelling, form errors linked to fields, live status regions, responsive layout to 390\,px; automated scan of four pages (\Cref{tab:axe}). & Fix contrast and keyboard access to the chat thread; full WCAG~2.2 AA audit including screen-reader tests. \\
@@ -445,7 +445,7 @@ The five authors are jointly responsible for the integrity, methods and reported
   \item \textbf{Decisions taken on a score:} the fundraiser or merchant. The panel is advisory and the model never acts. The app does not yet say this on screen; it should.
   \item \textbf{The demonstration as a whole:} the team, under the supervision of \SupervisorName.
 \end{itemize}
-Failures so far: one container preemption during a demonstration, and the two bugs caught in browser testing (\Cref{sec:havn-impl}). There is no incident log or user-facing contact. \pending{team to add a contact address to the apps and state how a user can ask for their data to be deleted}.
+Failures so far: one container preemption during a demonstration, and the two bugs caught in browser testing (\Cref{sec:havn-impl}). There is no incident log. The contact route for users is the Issues page of the project repository (\url{https://github.com/Abhishek12105021/CSE-450-Persusaion-For-Good/issues}); a user can ask there for their account and messages to be deleted, and Nawriz Ahmed Turjo deletes them. Neither the contact route nor a delete-account button is shown in the apps; a self-service delete-account button is required before any use beyond the demonstration.
 
 \subsection{Proper Use of Intellectual Property}
 \label{sec:ip}
@@ -485,14 +485,14 @@ Failures so far: one container preemption during a demonstration, and the two bu
   \end{tabularx}
 \end{table}
 
-\paragraph{Our own outputs.} The Havn code is released under Apache-2.0 with a \texttt{NOTICE} file that keeps third-party data under its own terms. \pending{team to choose and state a licence for the research repository, the strategy labels and the commerce benchmark}.
+\paragraph{Our own outputs.} The Havn code is released under Apache-2.0 with a \texttt{NOTICE} file that keeps third-party data under its own terms. The research repository, including its code and notebooks, the intention and strategy labels and the commerce benchmark, is also released under Apache-2.0. The P4G dialogue text inside our label files stays under its own Apache-2.0 terms via ConvoKit, with attribution to its authors.
 
 \paragraph{Disclosure of generative AI use.} Following BUET academic integrity rules, we used generative AI as follows:
 \begin{enumerate}
   \item \textbf{Data production.} Claude~5 Sonnet produced all strategy labels (\Cref{sec:strategy-annotation}); Qwen2.5 drafted the commerce dialogues and Gemini paraphrased and labelled them, before a full team audit (\Cref{sec:synthetic-benchmark}); an LLM cross-checked the human intention labels (\Cref{sec:intention-annotation}).
-  \item \textbf{Software.} The Havn interface was prototyped with Claude Design. \pending{state whether a coding assistant wrote Havn or research code}.
-  \item \textbf{Report writing.} Drafts of this report were produced with LLM assistance from prompts written by the team; the conflict register in \Cref{app:conflicts} records claims from those drafts that we found wrong and corrected. \pending{name the tools used for the original drafts}. This revision, made in response to the supervisor's audit in November 2026, was drafted with Anthropic's Claude (through Claude Code) working from the project repositories; the team reviewed the changes and is responsible for the result.
-  \item \textbf{Poster and leaflet.} Designed with help from Claude.
+  \item \textbf{Software.} The Havn interface was prototyped with Claude Design, and Claude was used as a coding assistant for part of the Havn code (\Cref{sec:havn-impl}). All members also used LLM assistants while writing the research code and notebooks for their own tasks; each member reviewed, ran and checked what the assistant produced instead of using it unchecked.
+  \item \textbf{Report writing.} Each member used LLM chat assistants when drafting their assigned sections of the original report, from prompts they wrote themselves; the conflict register in \Cref{app:conflicts} records claims from those drafts that we found wrong and corrected. This revision, made in response to the supervisor's audit in November 2026, was drafted with Anthropic's Claude (through Claude Code) working from the project repositories; the team reviewed the changes and is responsible for the result.
+  \item \textbf{Poster and leaflet.} Designed with help from Claude, on the same Pro subscription.
 \end{enumerate}
 
 \subsection{Professionalism and Ethical Codes}
@@ -510,7 +510,7 @@ Failures so far: one container preemption during a demonstration, and the two bu
     \midrule
     ACM 1.2 Avoid harm; IEEE 1 (public welfare) & We built classifiers only and no generator of persuasive replies; the Havn AI never writes to the persuadee. \\
     \rowcolor{lightbg}
-    ACM 1.3 Be honest; IEEE 5 (realistic claims, correct errors) & We report O3 as partly met, the strategy labels as LLM output, and the 92.21\% figure as test-retest; we corrected unsupported figures (the 60\% labour share, the per-call costs) and mismatched references. \\
+    ACM 1.3 Be honest; IEEE 5 (realistic claims, correct errors) & We report O3 as partly met, the strategy labels as LLM output, and the 92.21\% figure as raw agreement between two labelling passes; we corrected unsupported figures (the 60\% labour share, the per-call costs) and mismatched references. \\
     ACM 1.4 Be fair & Exclusions by language and writing style are listed with the work they need (\Cref{tab:equity}); we did not deploy to Bangla-speaking users. \\
     \rowcolor{lightbg}
     ACM 1.5 Respect creative work; IEEE 5 (credit others) & Taxonomy credited to Petrova et al.; every licence listed in \Cref{tab:licences}. \\

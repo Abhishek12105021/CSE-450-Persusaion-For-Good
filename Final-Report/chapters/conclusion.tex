@@ -19,15 +19,15 @@ This capstone project designed, built, and empirically evaluated a computational
     \toprule
     \textbf{Objective} & \textbf{Target Goal} & \textbf{Status} & \textbf{Documented Outcome / Metric} \\
     \midrule
-    O1: Intention Ground Truth & Re-annotate 1,017 P4G dialogues to resolve metadata divergence. & \textbf{ACHIEVED} & Completed 3 passes; final strict unconditional ground truth: 694 yes / 323 no. Reliability: $92.21\%$ single-annotator test-retest agreement on 154 dialogues; no cross-annotator study. \\
+    O1: Intention Ground Truth & Re-annotate 1,017 P4G dialogues to resolve metadata divergence. & \textbf{ACHIEVED} & Completed 3 passes; final strict unconditional ground truth: 694 yes / 323 no. Reliability: partitions relabelled and cross-checked by another member; $92.21\%$ raw two-pass agreement on a 154-dialogue check slice; no chance-corrected statistic. \\
     \midrule
     \rowcolor{lightbg}
     O2: Architecture Evolution & Develop and evaluate 14 intention models across 4 stages. & \textbf{ACHIEVED} & Progressed from flat 256-token baselines to hierarchical models and the dual-stream Antiphony network. \\
     \midrule
-    O3: SOTA Intention Prediction & Exceed $0.86$ Macro-F1 on pass-2 labels and $0.84$ on pass-3 labels across RoBERTa, DeBERTa-v3 and TOD-BERT (as stated in \Cref{sec:objectives}). & \textbf{PARTIALLY ACHIEVED} & Each target was met by one backbone only. Pass 2: DeBERTa $0.8623$ at the default threshold ($0.8600$ tuned, which does not exceed $0.86$); RoBERTa $0.8595$ and TOD-BERT $0.8379$ fall short. Pass 3: RoBERTa $0.8446$ passes; DeBERTa $0.8217$ and TOD-BERT $0.8378$ fall short. Test $n=153$. \\
+    O3: SOTA Intention Prediction & Exceed $0.86$ Macro-F1 on second-pass labels and $0.84$ on third-pass labels across RoBERTa, DeBERTa-v3 and TOD-BERT (as stated in \Cref{sec:objectives}). & \textbf{PARTIALLY ACHIEVED} & Each target was met by one backbone only. Second pass: DeBERTa $0.8623$ at the default threshold ($0.8600$ tuned, which does not exceed $0.86$); RoBERTa $0.8595$ and TOD-BERT $0.8379$ fall short. Third pass: RoBERTa $0.8446$ passes; DeBERTa $0.8217$ and TOD-BERT $0.8378$ fall short. Test $n=153$. \\
     \midrule
     \rowcolor{lightbg}
-    O4: Strategy Taxonomy \& Dataset & Annotate 10,600 Persuader turns under 11-cat / 41-strat hierarchy. & \textbf{ACHIEVED} & Completed full annotation by an LLM agent under the 4-tier decision protocol, with a first-batch human sign-off per run; derived the cross-segment agreement ceiling ($0.79$). Taxonomy structure follows Petrova et al.\ \cite{petrova2026revisiting}. \\
+    O4: Strategy Taxonomy \& Dataset & Annotate 10,600 Persuader turns under 11-cat / 41-strat hierarchy. & \textbf{ACHIEVED} & Completed full annotation by an LLM agent under the 4-tier decision protocol, with a first-batch sign-off per run and a cross-check of every segment by the team; derived the cross-segment agreement ceiling ($0.79$). Taxonomy structure follows Petrova et al.\ \cite{petrova2026revisiting}. \\
     \midrule
     O5: Strategy Modeling Ensemble & Build multi-task ensemble; evaluate decision combiners. & \textbf{ACHIEVED} & 19-member pool under Asymmetric Loss; calibrated power-mean blend ($0.6949$ / $0.5597$; micro-optimal $0.7062$ / $0.5642$) beat tuned XGBoost stacker ($0.5508$). \\
     \midrule
@@ -41,7 +41,7 @@ This capstone project designed, built, and empirically evaluated a computational
 
 \begin{summarybox}[Capstone Final Deliverables and Empirical Contributions]
 \begin{itemize}
-  \item \textbf{Antiphony Dual-Stream Architecture:} Asymmetric directional cross-attention ($Q_{\mathcal{D}}, K_{\mathcal{P}}, V_{\mathcal{P}}$) and GRU trajectory tracking; best binary Macro-F1 $0.8623$ (pass 2, DeBERTa) and $0.8446$ (pass 3, RoBERTa), above the single-stream baseline on both label sets.
+  \item \textbf{Antiphony Dual-Stream Architecture:} Asymmetric directional cross-attention ($Q_{\mathcal{D}}, K_{\mathcal{P}}, V_{\mathcal{P}}$) and GRU trajectory tracking; best binary Macro-F1 $0.8623$ (second pass, DeBERTa) and $0.8446$ (third pass, RoBERTa), above the single-stream baseline on both label sets.
   \item \textbf{11-Category / 41-Strategy Labels:} LLM-generated multi-label annotations of all $10{,}600$ Persuader turns under a taxonomy reconstructed from Petrova et al.\ \cite{petrova2026revisiting}, modeled with a 19-member multi-task ensemble whose calibrated power-mean blend reaches $88\%$ of the cross-segment agreement ceiling.
   \item \textbf{Cross-Domain Transfer \& Trajectory Validation:} Construction of the 700-dialogue e-commerce negotiation dataset and empirical demonstration of sufficiency gap widening ($+0.0001 \to +0.0384$), which shows trajectory tracking under adversarial stance shifts.
 \end{itemize}
